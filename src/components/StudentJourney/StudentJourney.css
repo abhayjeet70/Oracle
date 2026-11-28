@@ -1,30 +1,93 @@
-.sj { position: relative; background: #0f1b28; }
-.sj-stage { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
-.sj-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.sj-svg text { font-family: Inter, system-ui, sans-serif; }
-.sj-cam, .sj-hero, .sj-scene { will-change: transform, opacity; }
+.j { position: relative; background: #e8e6e1; }
+.j-stage { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
+.j-canvas { position: absolute !important; inset: 0; }
+.j-veil { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, rgba(20, 28, 40, .82) 0%, rgba(20, 28, 40, .55) 45%, rgba(20, 28, 40, 0) 75%); }
 
-.sj-captions { position: absolute; left: clamp(20px, 5vw, 80px); bottom: clamp(24px, 8vh, 90px); width: min(520px, 90vw); pointer-events: none; }
-.sj-cap { position: absolute; bottom: 0; left: 0; right: 0; padding: 22px 26px; border-radius: 18px; background: rgba(251, 248, 242, .88); box-shadow: 0 20px 50px -20px rgba(15, 27, 40, .35); backdrop-filter: blur(6px); }
-.sj-cap span { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: #2f7a72; font-weight: 600; }
-.sj-cap h2 { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: clamp(24px, 3vw, 38px); line-height: 1.1; margin: 8px 0; color: #1c2a3a; }
-.sj-cap p { margin: 0; color: #4d5866; font-size: 15px; line-height: 1.5; }
+/* captions */
+.j-caps { position: absolute; left: clamp(20px, 6vw, 96px); bottom: clamp(64px, 12vh, 120px); width: min(500px, calc(100% - 40px)); }
+.j-cap { position: absolute; left: 0; right: 0; bottom: 0; visibility: hidden; opacity: 0; padding-left: 22px; border-left: 3px solid var(--crimson); }
+.j-cap h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 3.2vw, 44px); line-height: 1.12; margin: 6px 0 12px; color: var(--ink); }
+.j-cap p { margin: 0; font-size: 16px; line-height: 1.6; color: #3e4856; max-width: 42ch; }
+.j-step { font-size: 13px !important; color: var(--crimson) !important; font-weight: 600; }
+.j-hero { visibility: visible; opacity: 1; border: 0; padding: 0; }
+.j-hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5.4vw, 76px); line-height: 1.04; letter-spacing: -.01em; margin: 10px 0 20px; color: var(--ink); }
+.j-brand { font-weight: 600; color: var(--crimson) !important; font-size: 14px !important; }
+.j-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+.j-hint { margin-top: 28px !important; font-size: 13px !important; color: var(--slate) !important; }
+.j-hint::after { content: ''; display: block; width: 1px; height: 36px; margin-top: 10px; background: var(--crimson); animation: j-drop 2.2s ease-in-out infinite; transform-origin: top; }
+@keyframes j-drop { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 
-.sj-final { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; color: #fbf8f2; visibility: hidden; opacity: 0; }
-.sj-final h2 { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: clamp(36px, 6.5vw, 88px); letter-spacing: .02em; margin: 0 0 16px; }
-.sj-final p { max-width: 560px; margin: 0 auto 32px; color: #c9d1da; font-size: clamp(15px, 1.4vw, 18px); line-height: 1.6; }
+/* 2D layers */
+.j-ov { position: absolute; right: clamp(20px, 6vw, 96px); top: 50%; translate: 0 -50%; width: min(400px, calc(100% - 40px)); visibility: hidden; opacity: 0;
+  background: #fff; box-shadow: 0 30px 60px -28px rgba(20, 28, 40, .45), 0 0 0 1px rgba(20, 28, 40, .06); padding: 24px; }
+.j-ov-title { margin: 0 0 16px; font-size: 13px; font-weight: 600; color: var(--slate); }
+.j-course { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 14px; border-top: 1px solid #ebe8e2; }
+.j-course b { font-family: var(--serif); font-weight: 400; font-size: 22px; }
+.j-course span { font-size: 13px; opacity: .75; }
 
-@media (max-width: 767px), (orientation: portrait) {
-  .sj-stage { display: flex; flex-direction: column; justify-content: center; background: #0f1b28; }
-  .sj-svg { position: relative; height: auto; aspect-ratio: 16 / 9; }
-  .sj-captions { position: relative; left: auto; bottom: auto; margin: 24px auto 0; min-height: 190px; }
-  .sj-cap { bottom: auto; top: 0; }
+.j-docs { width: min(460px, calc(100% - 40px)); }
+.j-doc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.j-doc { position: relative; aspect-ratio: 3 / 4; background: #faf9f7; border: 1px solid #e6e2da; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; }
+.j-doc b { font-size: 11.5px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.j-doc-lines { position: absolute; inset: 12px 10px auto; height: 44px; background: repeating-linear-gradient(#e3dfd7 0 3px, transparent 3px 10px); }
+.j-doc-check { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%; background: #2e7d4f; color: #fff; font-size: 12px; display: grid; place-items: center; transform: scale(0); }
+.j-stamp { position: absolute; right: 28px; bottom: 40px; padding: 6px 16px; border: 3px solid var(--crimson); color: var(--crimson); font-family: var(--serif); font-size: 26px; visibility: hidden; opacity: 0; background: rgba(255,255,255,.85); }
+
+.j-form { padding: 22px 24px 26px; }
+.j-field { display: grid; grid-template-columns: 130px 1fr; align-items: center; gap: 10px; margin-bottom: 10px; }
+.j-field label { font-size: 12.5px; color: var(--slate); }
+.j-field span { position: relative; display: block; padding: 8px 10px; border: 1px solid #dcd8d0; font-size: 14px; color: var(--ink); overflow: hidden; }
+.j-field i { position: absolute; inset: 0; background: #fff; transform-origin: right; }
+.j-submit { display: inline-block; margin-top: 8px; padding: 10px 18px; background: var(--crimson); color: #fff; font-size: 14px; font-weight: 600; }
+.j-success { position: absolute; inset: 0; background: #fff; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; visibility: hidden; opacity: 0; }
+.j-success b { font-family: var(--serif); font-weight: 400; font-size: 24px; color: var(--ink); }
+.j-success small { font-size: 12px; color: var(--slate); margin-top: 10px; }
+.j-success strong { font-size: 22px; letter-spacing: .04em; color: var(--crimson); }
+.j-tick { width: 44px; height: 44px; border-radius: 50%; background: #2e7d4f; color: #fff; display: grid; place-items: center; font-size: 20px; flex: none; }
+
+.j-toast { top: 120px; translate: none; display: flex; gap: 14px; align-items: center; padding: 16px 20px; width: min(340px, calc(100% - 40px)); }
+.j-toast .j-tick { width: 34px; height: 34px; font-size: 16px; }
+.j-toast b { display: block; font-size: 15px; }
+.j-toast small { color: var(--slate); font-size: 13px; }
+.j-letter { padding: 36px 34px; border-top: 6px solid var(--crimson); }
+.j-letter small { font-size: 12px; color: var(--slate); }
+.j-letter h3 { font-family: var(--serif); font-weight: 400; font-size: 30px; margin: 12px 0; color: var(--ink); }
+.j-letter p { font-size: 15px; line-height: 1.7; color: #3e4856; margin: 0 0 28px; }
+.j-seal { display: block; width: 58px; height: 58px; border-radius: 50%; border: 3px double var(--crimson); margin-left: auto; }
+.j-letter em { font-style: normal; font-size: 12px; color: var(--slate); border-top: 1px solid var(--ink); padding-top: 6px; }
+
+.j-final { position: absolute; left: clamp(20px, 6vw, 96px); top: 50%; translate: 0 -50%; max-width: 560px; color: #fff; visibility: hidden; opacity: 0; }
+.j-final h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5.6vw, 80px); line-height: 1.04; margin: 0 0 18px; }
+.j-final p { font-size: 17px; line-height: 1.6; color: #d9dde3; margin: 0 0 30px; max-width: 40ch; }
+
+/* step rail */
+.j-rail { position: absolute; right: clamp(20px, 6vw, 96px); bottom: 28px; display: flex; gap: 18px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; color: rgba(30, 42, 58, .5); }
+.j-rail li { padding-top: 8px; border-top: 2px solid rgba(30, 42, 58, .15); min-width: 70px; transition: color .3s, border-color .3s; }
+.j-rail li.on { color: var(--ink); border-color: var(--crimson); }
+
+@media (max-width: 767px) {
+  .j-caps { bottom: 24px; }
+  .j-hero { top: auto; bottom: 0; }
+  .j-hero h1 { font-size: 36px; }
+  .j-cap { background: rgba(255, 255, 255, .92); padding: 16px 18px; }
+  .j-hero { background: rgba(232, 230, 225, .9); }
+  .j-ov { top: 84px; translate: none; right: 20px; padding: 16px; }
+  .j-rail { display: none; }
+  .j-hint { display: none; }
 }
 
-/* prefers-reduced-motion: final frame + all captions in flow, no pin */
-.sj--static .sj-stage { height: auto; display: block; }
-.sj--static .sj-svg { position: relative; height: auto; aspect-ratio: 16 / 9; }
-.sj--static .sj-captions { position: static; width: auto; max-width: 900px; margin: 0 auto; padding: 32px 20px; display: grid; gap: 16px; min-height: 0; }
-.sj--static .sj-cap { position: static; opacity: 1 !important; visibility: visible !important; transform: none !important; }
-.sj--static .sj-final { position: absolute; top: 0; height: auto; aspect-ratio: 16 / 9; }
-.sj-final .btn { justify-self: center; }
+/* prefers-reduced-motion: no pin, final frame plus all captions in flow */
+.j--static .j-stage { height: auto; }
+.j--static .j-canvas { position: relative !important; height: 70vh !important; }
+.j--static .j-caps { position: static; width: auto; max-width: 900px; margin: 0 auto; padding: 40px 20px; display: grid; gap: 28px; }
+.j--static .j-cap { position: static; visibility: visible !important; opacity: 1 !important; transform: none !important; }
+.j--static .j-final { top: 35vh; }
+.j--static .j-rail, .j--static .j-ov, .j--static .j-hint { display: none; }
+
+/* legibility over the 3D scene */
+.j-cap:not(.j-hero) { padding: 22px 26px 24px; background: rgba(255, 255, 255, .95); box-shadow: 0 24px 50px -30px rgba(20, 28, 40, .45); }
+.j-hero::before { content: ''; position: absolute; z-index: -1; left: calc(-1 * clamp(20px, 6vw, 96px)); bottom: calc(-1 * clamp(64px, 12vh, 120px)); width: min(78vw, 900px); height: 100svh;
+  background: linear-gradient(90deg, rgba(232, 230, 225, .97) 0%, rgba(232, 230, 225, .9) 50%, rgba(232, 230, 225, 0) 100%); pointer-events: none; }
+.j-hero { width: min(600px, calc(100vw - 40px)); }
+@media (max-width: 767px) { .j-hero::before { display: none; } }

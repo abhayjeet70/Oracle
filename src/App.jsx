@@ -4,85 +4,81 @@ import StudentJourney from './components/StudentJourney/StudentJourney'
 /* ---- Content: edit here. Replace placeholder entries with real photos/videos (put files in /public). ---- */
 const PHONES = ['8305455225', '6263281035']
 const WA = '918305455225'
-const ADDRESS = 'LM-2A2B, A-Block, Mansarovar Complex, Near Rani Kamlapati Railway Station, Shivaji Nagar, Bhopal, Madhya Pradesh, India'
+const ADDRESS = 'LM-2A2B, A-Block, Mansarovar Complex, Near Rani Kamlapati Railway Station, Shivaji Nagar, Bhopal, Madhya Pradesh'
 
 const FOUNDERS = [
-  { name: 'Founder Name', role: 'Founder & Lead Counsellor', photo: '', bio: 'Add the founder introduction here — background, years in medical admission counselling and the promise to every student.' },
-  { name: 'Co-Founder Name', role: 'Co-Founder · Admissions Strategy', photo: '', bio: 'Add introduction here — expertise in state counselling, deemed universities and MBBS abroad.' },
+  { name: 'Founder name', role: 'Founder and lead counsellor', photo: '', bio: 'Add the founder’s introduction: background, years in medical admission counselling, and what every family can expect from Oracle.' },
+  { name: 'Co-founder name', role: 'Co-founder, admissions strategy', photo: '', bio: 'Add the introduction: experience with state counselling, deemed universities and MBBS abroad.' },
 ]
-const TEAM_APPROACH = ['Score & eligibility analysis', 'Budget-aware college shortlist', 'Round-by-round counselling support', 'Documentation till reporting day']
-
+const APPROACH = [
+  ['Understand the score', 'We read your NEET score, rank, category and domicile against last year’s closing ranks.'],
+  ['Shortlist with your budget', 'Government, private, deemed and abroad options that you can actually afford and reach.'],
+  ['Stay through every round', 'Choice filling, round-by-round strategy and upgrades, until the seat is final.'],
+  ['Finish the paperwork', 'Documents, verification and reporting, so nothing is missed on the day.'],
+]
 const STORIES = [
-  { name: 'Student Name', college: 'College Name, State', course: 'MBBS', detail: 'NEET score · AIR', photo: '', quote: 'Add the student’s experience here.' },
-  { name: 'Student Name', college: 'College Name, State', course: 'BDS', detail: 'NEET score · AIR', photo: '', quote: 'Add the student’s experience here.' },
-  { name: 'Student Name', college: 'University Name, Country', course: 'MBBS Abroad', detail: 'NEET qualified', photo: '', quote: 'Add the student’s experience here.' },
-  { name: 'Student Name', college: 'College Name, State', course: 'MD / MS', detail: 'NEET PG rank', photo: '', quote: 'Add the student’s experience here.' },
+  { name: 'Student name', college: 'College name, State', course: 'MBBS', detail: 'NEET score and AIR', photo: '', quote: 'Add the student’s own words about their admission.' },
+  { name: 'Student name', college: 'College name, State', course: 'BDS', detail: 'NEET score and AIR', photo: '', quote: 'Add the student’s own words about their admission.' },
+  { name: 'Student name', college: 'University name, Country', course: 'MBBS abroad', detail: 'NEET qualified', photo: '', quote: 'Add the student’s own words about their admission.' },
 ]
 const VIDEOS = [
   { title: 'My counselling journey', who: 'Student', src: '', poster: '' },
   { title: 'Joining my medical college', who: 'Student', src: '', poster: '' },
   { title: 'Why we trusted Oracle', who: 'Parent', src: '', poster: '' },
 ]
-const UG = [['MBBS', 'Bachelor of Medicine & Surgery'], ['BDS', 'Bachelor of Dental Surgery'], ['BAMS', 'Ayurvedic Medicine & Surgery'], ['BHMS', 'Homoeopathic Medicine & Surgery'], ['BUMS', 'Unani Medicine & Surgery'], ['BNYS', 'Naturopathy & Yogic Sciences']]
-const PG = [['MD', 'Doctor of Medicine'], ['MS', 'Master of Surgery'], ['MD/MS Ayurveda', 'Postgraduate Ayurveda'], ['Other PG', 'Other applicable postgraduate medical courses']]
-const CATEGORIES = ['Government Medical Colleges', 'Private Medical Colleges', 'Management Quota', 'NRI Quota', 'Deemed Universities', 'Abroad Medical Colleges']
+const UG = [['MBBS', 'Bachelor of Medicine and Bachelor of Surgery'], ['BDS', 'Bachelor of Dental Surgery'], ['BAMS', 'Ayurvedic Medicine and Surgery'], ['BHMS', 'Homoeopathic Medicine and Surgery'], ['BUMS', 'Unani Medicine and Surgery'], ['BNYS', 'Naturopathy and Yogic Sciences']]
+const PG = [['MD', 'Doctor of Medicine'], ['MS', 'Master of Surgery'], ['MD/MS Ayurveda', 'Postgraduate Ayurveda'], ['Other PG courses', 'Other applicable postgraduate medical courses']]
+const CATEGORIES = ['Government medical colleges', 'Private medical colleges', 'Management quota', 'NRI quota', 'Deemed universities', 'Medical colleges abroad']
 const COLLEGES = [
-  { name: 'College Name', state: 'Madhya Pradesh', city: 'Bhopal', logo: '', image: '' },
-  { name: 'College Name', state: 'Madhya Pradesh', city: 'Indore', logo: '', image: '' },
-  { name: 'College Name', state: 'Maharashtra', city: 'Pune', logo: '', image: '' },
-  { name: 'University Name', state: 'Abroad', city: 'Country', logo: '', image: '' },
+  { name: 'College name', state: 'Madhya Pradesh', city: 'Bhopal', logo: '', image: '' },
+  { name: 'College name', state: 'Madhya Pradesh', city: 'Indore', logo: '', image: '' },
+  { name: 'College name', state: 'Maharashtra', city: 'Pune', logo: '', image: '' },
+  { name: 'University name', state: 'Abroad', city: 'Country', logo: '', image: '' },
 ]
-const SERVICES = ['NEET UG Admission Counselling', 'NEET PG Admission Guidance', 'Medical College Selection', 'MBBS Admission in India', 'MBBS Abroad Guidance', 'Management & NRI Quota Guidance', 'State Counselling Assistance', 'Documentation Assistance', 'Scholarship Guidance', 'Post-Admission Support']
-const STATES = ['Madhya Pradesh', 'Maharashtra', 'Rajasthan', 'Uttar Pradesh', 'Chhattisgarh', 'Gujarat', 'Karnataka', 'Any State (All India)', 'Abroad']
+const SERVICES = [
+  ['NEET UG admission counselling', 'All India Quota and state rounds, choice filling and upgrades.'],
+  ['NEET PG admission guidance', 'MD, MS and diploma seats, including deemed and private institutes.'],
+  ['Medical college selection', 'A shortlist built from your rank, budget and preferred states.'],
+  ['MBBS admission in India', 'Government, private and deemed colleges across states.'],
+  ['MBBS abroad guidance', 'NMC-compliant universities, fees, visas and travel.'],
+  ['Management and NRI quota', 'Eligibility, documentation and fee structures explained clearly.'],
+  ['State counselling assistance', 'Domicile rules, registration and state-specific deadlines.'],
+  ['Documentation assistance', 'Certificates, verification and reporting checklists.'],
+  ['Scholarship guidance', 'Scholarships and fee concessions you may qualify for.'],
+  ['Post-admission support', 'Hostel, joining formalities and the first weeks at college.'],
+]
+const STATES = ['Madhya Pradesh', 'Maharashtra', 'Rajasthan', 'Uttar Pradesh', 'Chhattisgarh', 'Gujarat', 'Karnataka', 'Any state (All India)', 'Abroad']
 
-const initials = (s) => s.split(' ').map((w) => w[0]).join('').slice(0, 2)
+const initials = (s) => s.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()
 const Photo = ({ src, label, className = '' }) =>
-  src ? <img className={'photo ' + className} src={src} alt={label} loading="lazy" /> : <div className={'photo photo-ph ' + className} aria-label={label}>{initials(label)}</div>
+  src ? <img className={'photo ' + className} src={src} alt={label} loading="lazy" /> : <div className={'photo photo-ph ' + className} role="img" aria-label={`${label} (photo to be added)`}>{initials(label)}</div>
 
 function Nav() {
   const [open, setOpen] = useState(false)
-  const links = [['#founders', 'Founders'], ['#stories', 'Success Stories'], ['#about', 'About'], ['#courses', 'Courses'], ['#colleges', 'Colleges'], ['#services', 'Services']]
+  const links = [['#founders', 'Founders'], ['#stories', 'Student stories'], ['#about', 'About'], ['#courses', 'Courses'], ['#colleges', 'Colleges'], ['#services', 'Services']]
   return (
     <header className="nav">
-      <a href="#top" className="brand"><span className="brand-mark">O</span>Oracle <em>Medical Advisory</em></a>
-      <button className="nav-toggle" aria-expanded={open} aria-label="Menu" onClick={() => setOpen(!open)}>☰</button>
-      <nav className={open ? 'open' : ''} onClick={() => setOpen(false)}>
+      <a href="#journey" className="brand">
+        <span className="brand-mark" aria-hidden="true">O</span>
+        <span>Oracle<small>Medical Advisory</small></span>
+      </a>
+      <button className="nav-toggle" aria-expanded={open} aria-controls="nav-links" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
+      <nav id="nav-links" className={open ? 'open' : ''} onClick={() => setOpen(false)}>
         {links.map(([h, l]) => <a key={h} href={h}>{l}</a>)}
-        <a className="btn btn-sm" href="#contact">Enquire Now</a>
+        <a className="nav-cta" href="#contact">Enquire</a>
       </nav>
     </header>
   )
 }
 
-function Hero() {
-  return (
-    <section className="hero" id="top">
-      <div className="hero-copy">
-        <p className="eyebrow">Medical Admission Counselling · Bhopal</p>
-        <h1>The right medical seat, <span>chosen with care.</span></h1>
-        <p className="lead">NEET UG & PG counselling for MBBS, BDS, AYUSH and MD/MS — across government, private, deemed and abroad colleges. Guided by your score, budget and goals.</p>
-        <div className="hero-cta">
-          <a className="btn btn-gold" href="#contact">Book Free Counselling</a>
-          <a className="btn btn-ghost" href="#journey">See the journey ↓</a>
-        </div>
-      </div>
-      <div className="hero-3d" aria-hidden="true">
-        <div className="stack">
-          <div className="card c1"><small>NEET UG</small><b>Score analysis</b><i style={{ '--w': '82%' }} /></div>
-          <div className="card c2"><small>Shortlist</small><b>Govt · Private · Deemed</b><i style={{ '--w': '64%' }} /></div>
-          <div className="card c3"><small>Status</small><b>Seat Allotted ✓</b><i style={{ '--w': '100%' }} /></div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-const Section = ({ id, eyebrow, title, children, dark }) => (
-  <section id={id} className={'section' + (dark ? ' dark' : '')}>
-    <div className="wrap">
-      <p className="eyebrow">{eyebrow}</p>
-      <h2 className="h2">{title}</h2>
-      {children}
+const Section = ({ id, title, intro, children, tone = '' }) => (
+  <section id={id} className={'section ' + tone}>
+    <div className="wrap split">
+      <header className="section-head">
+        <h2>{title}</h2>
+        {intro && <p>{intro}</p>}
+      </header>
+      <div className="section-body">{children}</div>
     </div>
   </section>
 )
@@ -92,27 +88,27 @@ function Enquiry() {
   const submit = (e) => {
     e.preventDefault()
     const f = Object.fromEntries(new FormData(e.currentTarget))
-    const msg = `New enquiry — Oracle Medical Advisory%0A` + Object.entries(f).map(([k, v]) => `${k}: ${encodeURIComponent(v)}`).join('%0A')
-    window.open(`https://wa.me/${WA}?text=${msg}`, '_blank', 'noopener')
+    const text = ['New enquiry for Oracle Medical Advisory', ...Object.entries(f).map(([k, v]) => `${k}: ${v || '-'}`)].join('\n')
+    window.open(`https://wa.me/${WA}?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
     setSent(true)
   }
   return (
     <form className="form" onSubmit={submit}>
-      <label>Student Name<input name="Student Name" required autoComplete="name" /></label>
-      <label>Mobile Number<input name="Mobile" required type="tel" pattern="[0-9+ ]{10,14}" autoComplete="tel" /></label>
-      <label>NEET Score<input name="NEET Score" type="number" min="0" max="800" /></label>
+      <label>Student name<input name="Student name" required autoComplete="name" /></label>
+      <label>Mobile number<input name="Mobile" required type="tel" pattern="[0-9+ ]{10,14}" autoComplete="tel" /></label>
+      <label>NEET score<input name="NEET score" type="number" min="0" max="800" /></label>
       <label>NEET AIR<input name="NEET AIR" type="number" min="1" /></label>
       <label>Category
         <select name="Category" defaultValue="General">{['General', 'OBC', 'SC', 'ST', 'EWS', 'NRI'].map((c) => <option key={c}>{c}</option>)}</select>
       </label>
-      <label>Preferred Course
-        <select name="Preferred Course">{[...UG, ...PG].map(([c]) => <option key={c}>{c}</option>)}</select>
+      <label>Preferred course
+        <select name="Preferred course">{[...UG, ...PG].map(([c]) => <option key={c}>{c}</option>)}</select>
       </label>
-      <label className="full">Preferred State
-        <select name="Preferred State">{STATES.map((s) => <option key={s}>{s}</option>)}</select>
+      <label className="full">Preferred state
+        <select name="Preferred state">{STATES.map((s) => <option key={s}>{s}</option>)}</select>
       </label>
-      <button className="btn btn-gold full" type="submit">Send Enquiry on WhatsApp</button>
-      {sent && <p className="full ok">WhatsApp opened with your details — just press send. Or call us directly.</p>}
+      <button className="btn btn-primary full" type="submit">Send enquiry on WhatsApp</button>
+      {sent && <p className="full form-ok" role="status">WhatsApp has opened with your details. Press send there to reach us.</p>}
     </form>
   )
 }
@@ -122,98 +118,109 @@ export default function App() {
     <>
       <Nav />
       <main>
-        <Hero />
-        <StudentJourney ctaHref="#contact" />
+        <StudentJourney ctaHref="#contact" phone={PHONES[0]} />
 
-        <Section id="founders" eyebrow="The people behind Oracle" title="Founders & Counselling Team">
-          <div className="grid-2">
+        <Section id="founders" title="The people behind Oracle" intro="Every family speaks directly with the founders and the counselling team, from the first call to the final round.">
+          <div className="founders">
             {FOUNDERS.map((f) => (
               <article key={f.role} className="founder">
-                <Photo src={f.photo} label={f.name} className="founder-photo" />
-                <div><h3>{f.name}</h3><p className="muted">{f.role}</p><p>{f.bio}</p></div>
+                <Photo src={f.photo} label={f.name} />
+                <div>
+                  <h3>{f.name}</h3>
+                  <p className="role">{f.role}</p>
+                  <p>{f.bio}</p>
+                </div>
               </article>
             ))}
           </div>
-          <div className="approach">
-            <h3>Our working approach</h3>
-            <ol>{TEAM_APPROACH.map((a) => <li key={a}>{a}</li>)}</ol>
-          </div>
+          <h3 className="sub">How we work</h3>
+          <ol className="approach">
+            {APPROACH.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}
+          </ol>
         </Section>
 
-        <Section id="stories" eyebrow="Real students · Real seats" title="Student Success Stories">
-          <div className="grid-4">
+        <Section id="stories" tone="tone-stone" title="Student stories" intro="Real students, the seats they secured, and what the process was like for them.">
+          <div className="stories">
             {STORIES.map((s, i) => (
               <article key={i} className="story">
-                <Photo src={s.photo} label={s.name} className="story-photo" />
-                <span className="tag">{s.course}</span>
-                <h3>{s.name}</h3>
-                <p className="muted">{s.college}</p>
-                <p className="small">{s.detail}</p>
-                <blockquote>“{s.quote}”</blockquote>
+                <Photo src={s.photo} label={s.name} />
+                <blockquote>{s.quote}</blockquote>
+                <p className="story-who"><b>{s.name}</b>{s.course}, {s.college}</p>
+                <p className="story-meta">{s.detail}</p>
               </article>
             ))}
           </div>
         </Section>
 
-        <Section id="videos" eyebrow="Hear it from them" title="Video Testimonials" dark>
-          <div className="grid-3">
+        <Section id="videos" tone="tone-ink" title="In their own words" intro="Students and parents on counselling, admission and the first months at college.">
+          <div className="videos">
             {VIDEOS.map((v, i) => (
               <figure key={i} className="video">
-                {v.src ? <video src={v.src} poster={v.poster} controls preload="none" playsInline /> : <div className="video-ph">▶<span>Video coming soon</span></div>}
-                <figcaption><b>{v.title}</b> · {v.who}</figcaption>
+                {v.src
+                  ? <video src={v.src} poster={v.poster} controls preload="none" playsInline />
+                  : <div className="video-ph"><span className="play" aria-hidden="true" /><small>Video to be added</small></div>}
+                <figcaption><b>{v.title}</b>{v.who}</figcaption>
               </figure>
             ))}
           </div>
         </Section>
 
-        <Section id="about" eyebrow="About Oracle" title="Making the medical admission journey easier.">
-          <div className="about">
-            <p className="lead">Oracle Medical Advisory is a Bhopal-based medical admission counselling and consultancy organisation helping students explore medical education opportunities in India and abroad.</p>
-            <p>We guide students in selecting suitable colleges and courses based on their NEET scores, budget, eligibility and preferences — then stay with them through counselling rounds, documentation and reporting.</p>
-            <ul className="chips">{CATEGORIES.map((c) => <li key={c}>{c}</li>)}</ul>
-            <p className="small muted">Admission options depend on eligibility, counselling rules and seat availability.</p>
+        <Section id="about" title="About Oracle" intro="A medical admission counselling and consultancy practice based in Bhopal.">
+          <div className="prose">
+            <p className="lead">We help students explore medical education in India and abroad, and choose colleges and courses that fit their NEET score, budget, eligibility and preferences.</p>
+            <p>Our aim is simple: make the admission journey easier through honest counselling, careful college selection and steady support until the student has joined.</p>
+            <h3 className="sub">Admissions we guide</h3>
+            <ul className="tick-list">{CATEGORIES.map((c) => <li key={c}>{c}</li>)}</ul>
+            <p className="note">Admission options depend on eligibility, counselling rules and seat availability.</p>
           </div>
         </Section>
 
-        <Section id="courses" eyebrow="What we guide for" title="Courses">
-          <h3 className="sub">Undergraduate (UG)</h3>
-          <div className="grid-3 courses">{UG.map(([c, d]) => <div key={c} className="course"><b>{c}</b><span>{d}</span></div>)}</div>
-          <h3 className="sub">Postgraduate (PG)</h3>
-          <div className="grid-4 courses">{PG.map(([c, d]) => <div key={c} className="course"><b>{c}</b><span>{d}</span></div>)}</div>
+        <Section id="courses" tone="tone-stone" title="Courses" intro="Undergraduate and postgraduate programmes we counsel for.">
+          <h3 className="sub first">Undergraduate</h3>
+          <dl className="courses">{UG.map(([c, d]) => <div key={c}><dt>{c}</dt><dd>{d}</dd></div>)}</dl>
+          <h3 className="sub">Postgraduate</h3>
+          <dl className="courses">{PG.map(([c, d]) => <div key={c}><dt>{c}</dt><dd>{d}</dd></div>)}</dl>
         </Section>
 
-        <Section id="colleges" eyebrow="Where our students go" title="Colleges & Universities">
-          <div className="grid-4">
+        <Section id="colleges" title="Colleges and universities" intro="Institutions where our students have taken admission.">
+          <div className="colleges">
             {COLLEGES.map((c, i) => (
               <article key={i} className="college">
                 {c.image ? <img src={c.image} alt={c.name} loading="lazy" /> : <div className="college-img" />}
                 <div className="college-body">
                   {c.logo ? <img className="logo" src={c.logo} alt="" /> : <span className="logo logo-ph">{initials(c.name)}</span>}
-                  <div><b>{c.name}</b><p className="muted small">{c.city}, {c.state}</p></div>
+                  <div><b>{c.name}</b><small>{c.city}, {c.state}</small></div>
                 </div>
               </article>
             ))}
           </div>
         </Section>
 
-        <Section id="services" eyebrow="End-to-end support" title="Our Services">
-          <ol className="services">{SERVICES.map((s) => <li key={s}>{s}</li>)}</ol>
+        <Section id="services" tone="tone-stone" title="Our services" intro="Support at every stage, from your NEET result to your first day at college.">
+          <dl className="services">{SERVICES.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
         </Section>
 
-        <Section id="contact" eyebrow="Start today" title="Contact & Enquiry" dark>
+        <Section id="contact" tone="tone-ink" title="Talk to a counsellor" intro="Share your NEET details and we will call you back with options that fit.">
           <div className="contact">
             <Enquiry />
             <div className="contact-info">
-              <p><b>Office</b><br />{ADDRESS}</p>
-              <p><b>Call</b><br />{PHONES.map((p) => <a key={p} href={`tel:+91${p}`}>+91 {p}</a>)}</p>
+              <h3>Visit us</h3>
+              <address>{ADDRESS}</address>
+              <h3>Call</h3>
+              {PHONES.map((p) => <a key={p} href={`tel:+91${p}`}>+91 {p.slice(0, 5)} {p.slice(5)}</a>)}
               <iframe title="Oracle Medical Advisory on Google Maps" loading="lazy" referrerPolicy="no-referrer-when-downgrade"
                 src={`https://www.google.com/maps?q=${encodeURIComponent(ADDRESS)}&output=embed`} />
             </div>
           </div>
         </Section>
       </main>
-      <footer className="footer">© {new Date().getFullYear()} Oracle Medical Advisory · Bhopal, Madhya Pradesh</footer>
-      <a className="wa-float" href={`https://wa.me/${WA}`} target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
+      <footer className="footer">
+        <span>© {new Date().getFullYear()} Oracle Medical Advisory</span>
+        <span>Bhopal, Madhya Pradesh</span>
+      </footer>
+      <a className="wa-float" href={`https://wa.me/${WA}`} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z" /></svg>
+      </a>
     </>
   )
 }
