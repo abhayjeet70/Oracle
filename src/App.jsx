@@ -30,10 +30,16 @@ const UG = [['MBBS', 'Bachelor of Medicine and Bachelor of Surgery'], ['BDS', 'B
 const PG = [['MD', 'Doctor of Medicine'], ['MS', 'Master of Surgery'], ['MD/MS Ayurveda', 'Postgraduate Ayurveda'], ['Other PG courses', 'Other applicable postgraduate medical courses']]
 const CATEGORIES = ['Government medical colleges', 'Private medical colleges', 'Management quota', 'NRI quota', 'Deemed universities', 'Medical colleges abroad']
 const COLLEGES = [
-  { name: 'College name', state: 'Madhya Pradesh', city: 'Bhopal', logo: '', image: '' },
-  { name: 'College name', state: 'Madhya Pradesh', city: 'Indore', logo: '', image: '' },
-  { name: 'College name', state: 'Maharashtra', city: 'Pune', logo: '', image: '' },
-  { name: 'University name', state: 'Abroad', city: 'Country', logo: '', image: '' },
+  { name: 'All India Institute of Medical Sciences', city: 'Bhopal', state: 'Madhya Pradesh', image: '/img/aiims-bhopal.jpg' },
+  { name: 'Medical College and Hospital', city: 'Kolkata', state: 'West Bengal', image: '/img/calcutta-mc2.jpg' },
+  { name: 'Osmania Medical College', city: 'Hyderabad', state: 'Telangana', image: '/img/osmania.jpg' },
+]
+// Wikimedia Commons photos; licences require this credit line.
+const CREDITS = [
+  ['Medical College and Hospital, Kolkata', 'Pinakpani', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Main_building_of_Calcutta_Medical_College_and_Hospital_03.jpg'],
+  ['AIIMS Bhopal', 'Suyash Dwivedi', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:AIIMS_Bhopal_Building_Front_(1).jpg'],
+  ['Osmania Medical College', 'Mouryan', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Main_building_of_Osmania_Medical_College.jpg'],
+  ['Stethoscope', 'Jacek Halicki', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:2023_Stetoskop.jpg'],
 ]
 const SERVICES = [
   ['NEET UG admission counselling', 'All India Quota and state rounds, choice filling and upgrades.'],
@@ -53,12 +59,38 @@ const initials = (s) => s.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpp
 const Photo = ({ src, label, className = '' }) =>
   src ? <img className={'photo ' + className} src={src} alt={label} loading="lazy" /> : <div className={'photo photo-ph ' + className} role="img" aria-label={`${label} (photo to be added)`}>{initials(label)}</div>
 
+function Hero() {
+  return (
+    <section className="hero" id="top">
+      <div className="hero-copy">
+        <p className="hero-kicker">Oracle Medical Advisory, Bhopal</p>
+        <h1>From NEET result to medical college, with someone beside you.</h1>
+        <p className="hero-lead">Counselling for MBBS, BDS, AYUSH and MD/MS across government, private, deemed and international colleges, based on your score, budget and goals.</p>
+        <div className="hero-actions">
+          <a className="btn btn-primary" href="#contact">Book a counselling session</a>
+          <a className="btn btn-quiet" href={'tel:+91' + PHONES[0]}>Call +91 {PHONES[0].slice(0, 5)} {PHONES[0].slice(5)}</a>
+        </div>
+        <ul className="hero-facts">
+          <li><b>UG and PG</b>MBBS, BDS, BAMS, BHMS, BUMS, BNYS, MD, MS</li>
+          <li><b>India and abroad</b>State, All India and international counselling</li>
+        </ul>
+      </div>
+      <figure className="hero-media">
+        <img className="hero-main" src="/img/calcutta-mc.jpg" alt="Columned façade of the Medical College and Hospital, Kolkata" fetchpriority="high" />
+        <img className="hero-inset" src="/img/stethoscope.jpg" alt="" loading="lazy" />
+        <figcaption>Medical College and Hospital, Kolkata</figcaption>
+      </figure>
+      <a className="hero-scroll" href="#journey">Follow a student’s admission, step by step</a>
+    </section>
+  )
+}
+
 function Nav() {
   const [open, setOpen] = useState(false)
   const links = [['#founders', 'Founders'], ['#stories', 'Student stories'], ['#about', 'About'], ['#courses', 'Courses'], ['#colleges', 'Colleges'], ['#services', 'Services']]
   return (
     <header className="nav">
-      <a href="#journey" className="brand">
+      <a href="#top" className="brand">
         <span className="brand-mark" aria-hidden="true">O</span>
         <span>Oracle<small>Medical Advisory</small></span>
       </a>
@@ -118,7 +150,8 @@ export default function App() {
     <>
       <Nav />
       <main>
-        <StudentJourney ctaHref="#contact" phone={PHONES[0]} />
+        <Hero />
+        <StudentJourney ctaHref="#contact" />
 
         <Section id="founders" title="The people behind Oracle" intro="Every family speaks directly with the founders and the counselling team, from the first call to the final round.">
           <div className="founders">
@@ -182,18 +215,16 @@ export default function App() {
           <dl className="courses">{PG.map(([c, d]) => <div key={c}><dt>{c}</dt><dd>{d}</dd></div>)}</dl>
         </Section>
 
-        <Section id="colleges" title="Colleges and universities" intro="Institutions where our students have taken admission.">
+        <Section id="colleges" title="Colleges and universities" intro="Some of the government, private and deemed medical colleges we guide students toward, in India and abroad.">
           <div className="colleges">
-            {COLLEGES.map((c, i) => (
-              <article key={i} className="college">
-                {c.image ? <img src={c.image} alt={c.name} loading="lazy" /> : <div className="college-img" />}
-                <div className="college-body">
-                  {c.logo ? <img className="logo" src={c.logo} alt="" /> : <span className="logo logo-ph">{initials(c.name)}</span>}
-                  <div><b>{c.name}</b><small>{c.city}, {c.state}</small></div>
-                </div>
+            {COLLEGES.map((c) => (
+              <article key={c.name} className="college">
+                <img src={c.image} alt={c.name} loading="lazy" />
+                <div className="college-body"><b>{c.name}</b><small>{c.city}, {c.state}</small></div>
               </article>
             ))}
           </div>
+          <p className="note">Admission options depend on eligibility, counselling rules and seat availability. Oracle Medical Advisory is not affiliated with the institutions shown.</p>
         </Section>
 
         <Section id="services" tone="tone-stone" title="Our services" intro="Support at every stage, from your NEET result to your first day at college.">
@@ -215,8 +246,13 @@ export default function App() {
         </Section>
       </main>
       <footer className="footer">
-        <span>© {new Date().getFullYear()} Oracle Medical Advisory</span>
-        <span>Bhopal, Madhya Pradesh</span>
+        <div className="footer-row">
+          <span>© {new Date().getFullYear()} Oracle Medical Advisory</span>
+          <span>Bhopal, Madhya Pradesh</span>
+        </div>
+        <p className="credits">Photos from Wikimedia Commons: {CREDITS.map(([what, who, lic, url], i) => (
+          <span key={url}>{i ? '; ' : ''}<a href={url} target="_blank" rel="noopener">{what}</a> by {who}, {lic}</span>
+        ))}. 3D character: three.js example model with Mixamo animations.</p>
       </footer>
       <a className="wa-float" href={`https://wa.me/${WA}`} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
         <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z" /></svg>

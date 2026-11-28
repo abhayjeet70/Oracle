@@ -1,34 +1,38 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { Suspense, useLayoutEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Environment, SoftShadows } from '@react-three/drei'
 import { Vector3 } from 'three'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { World } from './World'
-import { buildJourney, STEP_TIMES } from './journeyTimeline'
+import { updateCharacters } from './Characters'
+import { buildJourney } from './journeyTimeline'
 import './StudentJourney.css'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const STEPS = ['Beginning', 'Counselling', 'Documents', 'Registration', 'Admission', 'Campus']
+const STEPS = ['Arrival', 'Counselling', 'Documents', 'Registration', 'Admission', 'Campus']
 const CAPTIONS = [
+  ['Every great journey begins with a decision.', 'Your future starts with the right guidance.'],
   ['Find your direction.', 'Explore your interests, discover your opportunities and choose the right academic path.'],
   ['Every detail matters.', 'Complete your documentation and get your application verified.'],
   ['One step closer.', 'Complete your registration and officially submit your application.'],
   ['Your hard work. Your achievement.', 'Your admission journey reaches its most exciting milestone.'],
-  ['Welcome to campus.', 'The gates open on the place you worked so hard to reach.'],
+  ['Welcome to campus.', 'Up the steps and through the doors of your medical college.'],
 ]
 const FIELDS = [['Student name', 'Aarav Sharma'], ['NEET score', '642'], ['Category', 'General'], ['Preferred course', 'MBBS'], ['Preferred state', 'Madhya Pradesh']]
 const DOCS = ['Class 10 marksheet', 'Class 12 marksheet', 'NEET scorecard', 'Aadhaar card', 'Passport photographs']
 
 function Director({ section }) {
   const { camera } = useThree()
-  const target = useMemo(() => new Vector3(13, 1, -2), [])
+  const target = useMemo(() => new Vector3(0, 4, -8), [])
   const sun = useRef()
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     camera.lookAt(target)
+    updateCharacters(Math.min(delta, 0.1))
     const l = sun.current
-    l.position.set(target.x + 7, 12, target.z + 9)
+    l.position.set(target.x + 22, 30, target.z + 16)
     l.target.position.copy(target)
     l.target.updateMatrixWorld()
   })
@@ -36,7 +40,7 @@ function Director({ section }) {
   useLayoutEffect(() => {
     const el = section.current
     const q = gsap.utils.selector(el)
-    const tl = buildJourney({ camera, target, q, portrait: innerWidth < innerHeight })
+    const { tl, steps } = buildJourney({ camera, target, q, portrait: innerWidth < innerHeight })
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       tl.progress(1).pause()
       el.classList.add('j--static')
@@ -45,58 +49,50 @@ function Director({ section }) {
     const rail = q('.j-rail li')
     tl.eventCallback('onUpdate', () => {
       const t = tl.time()
-      rail.forEach((li, i) => li.classList.toggle('on', t >= STEP_TIMES[i] && (i === 5 || t < STEP_TIMES[i + 1])))
+      rail.forEach((li, i) => li.classList.toggle('on', t >= steps[i] && (i === 5 || t < steps[i + 1])))
     })
     const st = ScrollTrigger.create({
       animation: tl,
       trigger: el,
       start: 'top top',
-      end: () => '+=' + innerHeight * (innerWidth < 768 ? 5 : 7),
+      end: () => '+=' + innerHeight * (innerWidth < 768 ? 6 : 8),
       pin: true,
-      scrub: 1,
+      scrub: 1.2,
       invalidateOnRefresh: true,
     })
     return () => { st.kill(); tl.kill() }
   }, [camera, target, section])
 
   return (
-    <directionalLight ref={sun} intensity={2.4} color="#fff6ea" castShadow
-      shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004}
-      shadow-camera-left={-16} shadow-camera-right={16} shadow-camera-top={14} shadow-camera-bottom={-14} shadow-camera-far={60} />
+    <directionalLight ref={sun} intensity={2.6} color="#fff1dc" castShadow
+      shadow-mapSize={[2048, 2048]} shadow-bias={-0.0003} shadow-normalBias={0.03}
+      shadow-camera-left={-30} shadow-camera-right={30} shadow-camera-top={30} shadow-camera-bottom={-30} shadow-camera-far={120} />
   )
 }
 
-export default function StudentJourney({ ctaHref = '#contact', phone }) {
+export default function StudentJourney({ ctaHref = '#contact' }) {
   const section = useRef(null)
   const portrait = typeof window !== 'undefined' && innerWidth < innerHeight
 
   return (
     <section className="j" ref={section} id="journey" aria-label="The journey to your future">
       <div className="j-stage">
-        <Canvas className="j-canvas" shadows dpr={[1, 1.75]} camera={{ fov: portrait ? 58 : 32, position: [16, 26, 46], near: 0.1, far: 300 }} aria-hidden="true">
-          <color attach="background" args={['#e8e6e1']} />
-          <fog attach="fog" args={['#e8e6e1', 45, 120]} />
-          <hemisphereLight args={['#ffffff', '#c9c2b6', 1.1]} />
-          <World />
-          <Director section={section} />
+        <Canvas className="j-canvas" shadows dpr={[1, 1.75]} camera={{ fov: portrait ? 55 : 35, position: [46, 34, 84], near: 0.1, far: 500 }} aria-hidden="true">
+          <SoftShadows size={14} samples={10} focus={0.6} />
+          <fog attach="fog" args={['#dfe6ea', 90, 260]} />
+          <hemisphereLight args={['#eaf2ff', '#8a7f6a', 0.5]} />
+          <Suspense fallback={null}>
+            <Environment files="/hdr/sky.hdr" background backgroundBlurriness={0.02} environmentIntensity={0.9} />
+            <World />
+            <Director section={section} />
+          </Suspense>
         </Canvas>
         <div className="j-veil" />
 
-        {/* Captions: the first one is the page hero */}
         <div className="j-caps">
-          <div className="j-cap j-cap-1 j-hero">
-            <p className="j-brand">Oracle Medical Advisory, Bhopal</p>
-            <h1>Every great journey begins with a decision.</h1>
-            <p>NEET UG and PG counselling for MBBS, BDS, AYUSH and MD/MS, in India and abroad. We stay with you from the first conversation to your first day at medical college.</p>
-            <div className="j-actions">
-              <a className="btn btn-primary" href={ctaHref}>Book a counselling session</a>
-              <a className="btn btn-quiet" href={`tel:+91${phone}`}>Call {phone}</a>
-            </div>
-            <p className="j-hint">Scroll to follow a student’s admission</p>
-          </div>
           {CAPTIONS.map(([h, s], i) => (
-            <div key={h} className={`j-cap j-cap-${i + 2}`}>
-              <p className="j-step">Step {i + 2} of 6</p>
+            <div key={h} className={`j-cap j-cap-${i + 1}`}>
+              <p className="j-step">Step {i + 1} of 6</p>
               <h2>{h}</h2>
               <p>{s}</p>
             </div>

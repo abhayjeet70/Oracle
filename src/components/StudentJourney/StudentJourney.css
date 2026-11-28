@@ -10,13 +10,6 @@
 .j-cap h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 3.2vw, 44px); line-height: 1.12; margin: 6px 0 12px; color: var(--ink); }
 .j-cap p { margin: 0; font-size: 16px; line-height: 1.6; color: #3e4856; max-width: 42ch; }
 .j-step { font-size: 13px !important; color: var(--crimson) !important; font-weight: 600; }
-.j-hero { visibility: visible; opacity: 1; border: 0; padding: 0; }
-.j-hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5.4vw, 76px); line-height: 1.04; letter-spacing: -.01em; margin: 10px 0 20px; color: var(--ink); }
-.j-brand { font-weight: 600; color: var(--crimson) !important; font-size: 14px !important; }
-.j-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
-.j-hint { margin-top: 28px !important; font-size: 13px !important; color: var(--slate) !important; }
-.j-hint::after { content: ''; display: block; width: 1px; height: 36px; margin-top: 10px; background: var(--crimson); animation: j-drop 2.2s ease-in-out infinite; transform-origin: top; }
-@keyframes j-drop { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 
 /* 2D layers */
 .j-ov { position: absolute; right: clamp(20px, 6vw, 96px); top: 50%; translate: 0 -50%; width: min(400px, calc(100% - 40px)); visibility: hidden; opacity: 0;
@@ -68,13 +61,9 @@
 
 @media (max-width: 767px) {
   .j-caps { bottom: 24px; }
-  .j-hero { top: auto; bottom: 0; }
-  .j-hero h1 { font-size: 36px; }
   .j-cap { background: rgba(255, 255, 255, .92); padding: 16px 18px; }
-  .j-hero { background: rgba(232, 230, 225, .9); }
   .j-ov { top: 84px; translate: none; right: 20px; padding: 16px; }
   .j-rail { display: none; }
-  .j-hint { display: none; }
 }
 
 /* prefers-reduced-motion: no pin, final frame plus all captions in flow */
@@ -83,11 +72,8 @@
 .j--static .j-caps { position: static; width: auto; max-width: 900px; margin: 0 auto; padding: 40px 20px; display: grid; gap: 28px; }
 .j--static .j-cap { position: static; visibility: visible !important; opacity: 1 !important; transform: none !important; }
 .j--static .j-final { top: 35vh; }
-.j--static .j-rail, .j--static .j-ov, .j--static .j-hint { display: none; }
 
 /* legibility over the 3D scene */
-.j-cap:not(.j-hero) { padding: 22px 26px 24px; background: rgba(255, 255, 255, .95); box-shadow: 0 24px 50px -30px rgba(20, 28, 40, .45); }
-.j-hero::before { content: ''; position: absolute; z-index: -1; left: calc(-1 * clamp(20px, 6vw, 96px)); bottom: calc(-1 * clamp(64px, 12vh, 120px)); width: min(78vw, 900px); height: 100svh;
-  background: linear-gradient(90deg, rgba(232, 230, 225, .97) 0%, rgba(232, 230, 225, .9) 50%, rgba(232, 230, 225, 0) 100%); pointer-events: none; }
-.j-hero { width: min(600px, calc(100vw - 40px)); }
-@media (max-width: 767px) { .j-hero::before { display: none; } }
+.j-cap { padding: 22px 26px 24px; background: rgba(255, 255, 255, .95); box-shadow: 0 24px 50px -30px rgba(20, 28, 40, .45); }
+.j--static .j-rail, .j--static .j-ov { display: none; }
+.j-cap-1 { visibility: visible; opacity: 1; }
