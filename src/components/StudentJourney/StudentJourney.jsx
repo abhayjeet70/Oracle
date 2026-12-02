@@ -9,15 +9,15 @@ gsap.registerPlugin(ScrollTrigger)
 
 const STEPS = ['Arrival', 'Counselling', 'Documents', 'Registration', 'Admission', 'Campus']
 const CAPTIONS = [
-  ['Every great journey begins with a decision.', 'Your future starts with the right guidance.'],
-  ['Find your direction.', 'Explore your interests, discover your opportunities and choose the right academic path.'],
-  ['Every detail matters.', 'Complete your documentation and get your application verified.'],
-  ['One step closer.', 'Complete your registration and officially submit your application.'],
-  ['Your hard work. Your achievement.', 'Your admission journey reaches its most exciting milestone.'],
-  ['Welcome to campus.', 'Up the steps and through the doors of your medical college.'],
+  ['It starts with one decision.', 'The right guidance, from day one.'],
+  ['Find your direction.', 'Expert counselling to choose the right course.'],
+  ['Every detail checked.', 'Documents verified before you apply.'],
+  ['One step closer.', 'Registration filed accurately and on time.'],
+  ['Admission confirmed.', 'Your hard work, rewarded.'],
+  ['Welcome to campus.', 'Your new chapter begins here.'],
 ]
 const FIELDS = [['Student name', 'Aarav Sharma'], ['NEET score', '642'], ['Category', 'General'], ['Preferred course', 'MBBS'], ['Preferred state', 'Madhya Pradesh']]
-const DOCS = ['Class 10 marksheet', 'Class 12 marksheet', 'NEET scorecard', 'Aadhaar card', 'Passport photographs']
+const DOCS = ['Class 10 marksheet', 'Class 12 marksheet', 'NEET scorecard', 'Aadhaar card', 'Photographs']
 
 export default function StudentJourney({ ctaHref = '#contact' }) {
   const section = useRef(null)
@@ -115,7 +115,7 @@ export default function StudentJourney({ ctaHref = '#contact' }) {
         </div>
 
         <div className="j-ov j-courses">
-          <p className="j-ov-title">Programmes matched to a 642 NEET score</p>
+          <p className="j-ov-title">Best fit for NEET score 642</p>
           {[['MBBS', 'Medicine and Surgery'], ['BDS', 'Dental Surgery'], ['BAMS', 'Ayurvedic Medicine'], ['BHMS', 'Homoeopathic Medicine']].map(([c, d], i) => (
             <div key={c} className={'j-course' + (i === 0 ? ' is-pick' : '')}><b>{c}</b><span>{d}</span></div>
           ))}
@@ -145,20 +145,20 @@ export default function StudentJourney({ ctaHref = '#contact' }) {
           </div>
         </div>
 
-        <div className="j-ov j-toast"><span className="j-tick">✓</span><div><b>Admission confirmed</b><small>Your allotment letter is ready</small></div></div>
+        <div className="j-ov j-toast"><span className="j-tick">✓</span><div><b>Admission confirmed</b><small>Allotment letter ready</small></div></div>
         <div className="j-sparks" aria-hidden="true">{Array.from({ length: 22 }, (_, i) => <i key={i} style={{ '--x': (i * 37) % 100 + '%', '--c': ['#e63946', '#ffb703', '#2a9d8f', '#1f5fa8', '#ff6fa3'][i % 5] }} />)}</div>
         <div className="j-ov j-letter">
           <small>Letter of admission</small>
           <h3>Congratulations, Aarav</h3>
-          <p>We are pleased to confirm your admission to the MBBS programme for the 2026–27 session.</p>
+          <p>Your MBBS admission for the 2026–27 session is confirmed.</p>
           <div className="j-letter-foot"><em>Admissions Office</em><span className="j-seal" /></div>
         </div>
 
         <div className="j-veil" />
         <div className="j-final">
           <h2>Your future starts here.</h2>
-          <p>From your first enquiry to your first day on campus, we’re with you at every step.</p>
-          <a className="btn btn-primary" href={ctaHref}>Start your admission journey</a>
+          <p>From first enquiry to first day on campus, we’re with you.</p>
+          <a className="btn btn-primary" href={ctaHref}>Start your journey</a>
         </div>
 
         <ol className="j-rail" aria-hidden="true">
