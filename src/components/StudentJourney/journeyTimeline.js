@@ -19,15 +19,20 @@ export function buildJourney({ camera, target, q, portrait }) {
     tl.to(CH[id].group.rotation, { y: s.yaw, duration: dur, ease: 'power1.inOut' }, at)
   }
   // Walk in a straight line; returns the time the character arrives.
-  const walkTo = (id, at, x, z, { y, pace = 6 } = {}) => {
+  const walkTo = (id, at, x, z, { y, pace = 6, run } = {}) => {
     const s = S(id)
     const dist = Math.hypot(x - s.x, z - s.z)
     const dur = Math.max(0.4, dist / pace)
     face(id, at, Math.atan2(x - s.x, z - s.z), Math.min(0.5, dur * 0.3))
     tl.to(CH[id].group.position, { x, z, ...(y != null && { y }), duration: dur, ease: 'sine.inOut' }, at)
+    if (run) tl.to(CH[id].rm, { v: 1, duration: 0.3 }, at).to(CH[id].rm, { v: 0, duration: 0.3 }, at + dur - 0.3)
     Object.assign(s, { x, z }, y != null && { y })
     return at + dur
   }
+  const shake = (id, at, dur) =>
+    tl.to(CH[id].shake, { v: 1, duration: 0.3 }, at).to(CH[id].shake, { v: 0, duration: 0.3 }, at + dur)
+  const hop = (id, at, n = 2) =>
+    tl.to(CH[id].group.position, { y: 0.42, duration: 0.2, ease: 'power2.out', yoyo: true, repeat: n * 2 - 1, repeatDelay: 0.02 }, at)
   const nod = (id, at, dur) =>
     tl.to(CH[id].nod, { v: 1, duration: 0.4 }, at).to(CH[id].nod, { v: 0, duration: 0.4 }, at + dur)
 
@@ -65,6 +70,7 @@ export function buildJourney({ camera, target, q, portrait }) {
   tl.fromTo(q('.j-course'), { autoAlpha: 0, x: 20 }, { autoAlpha: 1, x: 0, stagger: 0.25, duration: 0.6, immediateRender: false }, t + 0.7)
     .to(q('.j-course:not(.is-pick)'), { opacity: 0.35, duration: 0.5 }, t + 2.4)
     .fromTo(q('.j-course.is-pick'), { backgroundColor: 'rgba(165,28,48,0)', color: '#1e2a3a' }, { backgroundColor: 'rgba(165,28,48,1)', color: '#ffffff', duration: 0.5, immediateRender: false }, t + 2.4)
+  shake('s', t + 1.2, 0.9)
   nod('s', t + 2.6, 1.4)
   hide('.j-courses', t + 4.6)
   t += 5.2
@@ -105,7 +111,7 @@ export function buildJourney({ camera, target, q, portrait }) {
   t += 7.2
 
   /* 5 · Admission confirmed at the foot of the main hall */
-  a = walkTo('s', t, 0.4, -15.4)
+  a = walkTo('s', t, 0.4, -15.4, { pace: 8, run: true })
   shot(t, a - t + 0.4, [3.2, 2.1, -8.8], [0.2, 1.5, -15.6])
   face('s', a, 0.2)
   t = a
@@ -114,6 +120,9 @@ export function buildJourney({ camera, target, q, portrait }) {
   show('.j-letter', t + 1.2, 1)
   hide('.j-toast', t + 2.4)
   hide('.j-letter', t + 3.8)
+  hop('s', t + 1.4)
+  nod('crowd5', t + 1.6, 1.4)
+  nod('crowd6', t + 1.8, 1.2)
   nod('s', t + 4, 1.6)
   t += 6
 

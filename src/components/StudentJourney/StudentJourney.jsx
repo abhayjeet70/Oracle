@@ -60,6 +60,7 @@ function Director({ section }) {
       scrub: 1.2,
       invalidateOnRefresh: true,
     })
+    if (import.meta.env.DEV) window.__journeyST = st // lets screenshot scripts skip the scrub easing
     return () => { st.kill(); tl.kill() }
   }, [camera, target, section])
 

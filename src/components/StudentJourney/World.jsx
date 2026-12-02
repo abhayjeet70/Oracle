@@ -1,6 +1,9 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
-import { Character } from './Characters'
+import { Character, LOOKS, peer } from './Characters'
+import { Details } from './Details'
+
+const P = Array.from({ length: 12 }, (_, i) => peer(i))
 
 // A red-brick medical college quad. +z points toward the gate, -z toward the main hall.
 // Animated props register in R for the GSAP director.
@@ -343,14 +346,25 @@ export function World() {
       <Wing side={1} />
       <Gate />
       {/* people: one student throughout, plus staff and other students */}
-      <Character id="s" p={[0, 0, 46]} yaw={Math.PI} body="#f4f2ee" joints="#a51c30" />
-      <Character id="counsellor" p={[-4.6, 0, 9]} yaw={Math.PI / 2} body="#343b46" joints="#c9c3b5" />
-      <Character id="officer" p={[-23.2, 0.4, -12.3]} yaw={Math.PI / 2} body="#4c5a6a" joints="#d9d3c7" />
-      <Character id="registrar" p={[23.2, 0.4, -11.7]} yaw={-Math.PI / 2} body="#5b4d44" joints="#d9d3c7" />
-      <Character id="peerA" p={[-20, 0, 6]} yaw={Math.PI / 2} body="#9db1c4" joints="#2b2f36" />
-      <Character id="peerB" p={[20, 0, 5.4]} yaw={-Math.PI / 2} body="#c9b89c" joints="#2b2f36" />
-      <Character id="peerC" p={[1.2, 0, -14]} yaw={0} body="#7f8f78" joints="#2b2f36" />
-      <Character id="peerD" p={[-1.2, 0, 30]} yaw={Math.PI} body="#b59aa0" joints="#2b2f36" />
+      <Character id="s" p={[0, 0, 46]} yaw={Math.PI} look={LOOKS.student} />
+      <Character id="counsellor" p={[-4.6, 0, 9]} yaw={Math.PI / 2} look={LOOKS.counsellor} />
+      <Character id="officer" p={[-23.2, 0.4, -12.3]} yaw={Math.PI / 2} look={LOOKS.officer} />
+      <Character id="registrar" p={[23.2, 0.4, -11.7]} yaw={-Math.PI / 2} look={LOOKS.registrar} />
+      <Character id="peerA" p={[-20, 0, 6]} yaw={Math.PI / 2} look={P[0]} />
+      <Character id="peerB" p={[20, 0, 5.4]} yaw={-Math.PI / 2} look={P[1]} />
+      <Character id="peerC" p={[1.2, 0, -14]} yaw={0} look={P[2]} />
+      <Character id="peerD" p={[-1.2, 0, 30]} yaw={Math.PI} look={P[3]} />
+      {/* campus life: small groups talking, reading the notice boards, at the café */}
+      {[
+        [-14.2, 18, 0.9, 4, 0.5], [-12.9, 19.3, -2.3, 5, 0.35], [-14.6, 19.6, 2.6, 6, 0.45],
+        [12.6, 17.6, 0.8, 7, 0.5], [13.9, 18.9, -2.2, 8, 0.4],
+        [-8.6, -16, 1.2, 9, 0.45], [-7.2, -15.4, -1.9, 10, 0.35],
+        [-19.4, -2.2, -Math.PI / 2, 11, 0], [19.4, -2.8, Math.PI / 2, 0, 0],
+        [9.4, 33.6, -0.6, 2, 0.3], [-9, 26, 1.7, 1, 0.3],
+      ].map(([x, z, yaw, look, talk], i) => (
+        <Character key={i} id={'crowd' + i} p={[x, 0, z]} yaw={yaw} look={P[look]} talk={talk} />
+      ))}
+      <Details />
     </group>
   )
 }

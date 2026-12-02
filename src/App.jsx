@@ -42,6 +42,13 @@ const CREDITS = [
   ['Women medical students, BHU', 'Adam Jones', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Women_Medical_Students_-_Banaras_Hindu_University_-_Varanasi_-_Uttar_Pradesh_-_India_(12519240763).jpg'],
   ['Students in a JNU laboratory', 'Ambujmishra89', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Prof_Satish_Chandra_Garkoti_with_his_students_in_his_Plant_Ecology_Laboratory,_School_of_Environmental_Sciences,_Jawaharlal_Nehru_University,_New_Delhi,_India.jpg'],
   ['Science laboratory, St Aloysius College', 'St Aloysius College', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Postgraduate_science_laboratory_at_St_Aloysius_College,_Mangalore,_Karnataka,_India_(2017).jpg'],
+  ['MBBS students, Father Muller Medical College (two photos)', 'Roseli1990', 'CC0', 'https://commons.wikimedia.org/wiki/File:MBBS_Students_of_Father_Muller_Medical_College_in_the_year_2012.jpg'],
+  ['MBBS student exam', 'Zahidillyas', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:MBBS_Student_Exam.jpg'],
+  ['Students at Avicenna Tajik State Medical University', 'WP LILIYA', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Avinash_chacko_with_students_at_Avicenna_Tajik_state_medical_university_,Tajikistan.jpg'],
+  ['White Coat Ceremony', 'Wake Tech Community College', 'CC0', 'https://commons.wikimedia.org/wiki/File:White_Coat_Ceremony-16.jpg'],
+  ['Tbilisi State Medical University', 'US Embassy Tbilisi', 'Public domain', 'https://commons.wikimedia.org/wiki/File:US_Ambassador_Norland_at_Tbilisi_State_Medical_University,_2014.jpg'],
+  ['Graduation, Nagasaki University', 'Masoud Akbari', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Medical_student_graduation_ceremony_in_Nagasaki_University_-_panoramio_(1).jpg'],
+  ['A medical student performs eye examination', 'Sushil Dawka', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:A_medical_student_performs_eye_examination.jpg'],
   ['Stethoscope', 'Jacek Halicki', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:2023_Stetoskop.jpg'],
 ]
 const SERVICES = [
@@ -71,30 +78,79 @@ const PILLARS = [
 
 // Word-by-word heading reveal; App's observer adds .in when it scrolls into view.
 const Split = ({ text, as: T = 'h2', className = '' }) => (
-  <T className={'split ' + className} aria-label={text}>
+  <T className={'ws ' + className} aria-label={text}>
     {text.split(' ').map((w, i) => <span key={i} aria-hidden="true" style={{ '--i': i }}><span>{w}</span></span>)}
   </T>
 )
 
+// Hero slideshow: medical students in India and abroad (Wikimedia Commons, credited in the footer).
+const SLIDES = [
+  { img: '/img/hero/india-batch.jpg', place: 'Mangaluru, India', label: 'MBBS batch, Father Muller Medical College', pos: '50% 35%' },
+  { img: '/img/hero/lab-exam.jpg', place: 'Practical exams', label: 'Students in white coats at a lab examination', pos: '50% 50%' },
+  { img: '/img/hero/tajikistan.jpg', place: 'Dushanbe, Tajikistan', label: 'Avicenna Tajik State Medical University', pos: '50% 70%' },
+  { img: '/img/hero/white-coat.jpg', place: 'North Carolina, USA', label: 'A white coat ceremony', pos: '40% 40%' },
+  { img: '/img/hero/japan.jpg', place: 'Nagasaki, Japan', label: 'Medical graduation day, Nagasaki University', pos: '50% 50%' },
+  { img: '/img/hero/clinical.jpg', place: 'Clinical skills', label: 'A medical student practising an eye examination', pos: '50% 40%' },
+]
+const STRIP = [
+  ['/img/hero/india-team.jpg', 'Team spirit, Mangaluru'], ['/img/hero/georgia.jpg', 'Tbilisi State Medical University, Georgia'],
+  ['/img/students-bhu.jpg', 'First-year students, BHU Varanasi'], ['/img/hero/white-coat.jpg', 'White coat day, USA'],
+  ['/img/students-lab.jpg', 'Research lab, JNU New Delhi'], ['/img/hero/tajikistan.jpg', 'Indian students, Tajikistan'],
+  ['/img/hero/lab-exam.jpg', 'Practical examinations'], ['/img/hero/japan.jpg', 'Graduation, Nagasaki'],
+]
+
 function Hero() {
+  const [i, setI] = useState(0)
+  const [paused, setPaused] = useState(false)
+  useEffect(() => {
+    if (paused || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const t = setTimeout(() => setI((n) => (n + 1) % SLIDES.length), 5200)
+    return () => clearTimeout(t)
+  }, [i, paused])
   return (
-    <section className="hero" id="top">
-      <img className="hero-bg" src="/img/calcutta-mc.jpg" alt="" fetchpriority="high" />
-      <div className="hero-glow" aria-hidden="true" />
+    <section className="hero" id="top" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <div className="hero-slides" aria-hidden="true">
+        {SLIDES.map((s, k) => (
+          <img key={s.img} src={s.img} alt="" className={k === i ? 'on' : ''} style={{ objectPosition: s.pos }}
+            fetchPriority={k === 0 ? 'high' : 'low'} loading={k === 0 ? 'eager' : 'lazy'} />
+        ))}
+      </div>
+      <div className="hero-grade" aria-hidden="true" />
+
       <div className="hero-copy">
-        <p className="hero-kicker reveal">Oracle Medical Advisory, Bhopal</p>
-        <Split as="h1" text="From NEET result to medical college, with someone beside you." />
-        <p className="hero-lead reveal" style={{ '--d': '.5s' }}>Counselling for MBBS, BDS, AYUSH and MD/MS across government, private, deemed and international colleges, based on your score, budget and goals.</p>
-        <div className="hero-actions reveal" style={{ '--d': '.7s' }}>
-          <a className="btn btn-primary" href="#contact">Book a counselling session</a>
-          <a className="btn btn-glass" href={'tel:+91' + PHONES[0]}>Call +91 {PHONES[0].slice(0, 5)} {PHONES[0].slice(5)}</a>
+        <p className="hero-kicker reveal"><span className="dot" />NEET UG &amp; PG counselling · Bhopal · India and abroad</p>
+        <Split as="h1" text="Your journey to a white coat starts here." />
+        <p className="hero-lead reveal" style={{ '--d': '.55s' }}>Oracle Medical Advisory guides students from NEET result to their first day at a medical college: government, private and deemed seats in India, and NMC-recognised universities abroad.</p>
+        <div className="hero-actions reveal" style={{ '--d': '.75s' }}>
+          <a className="btn btn-primary" href="#contact">Book a free counselling session</a>
+          <a className="btn btn-glass" href="#journey">See the journey ↓</a>
+        </div>
+        <ul className="hero-stats reveal" style={{ '--d': '.95s' }}>
+          <li><b>UG + PG</b><span>MBBS, BDS, AYUSH, MD, MS</span></li>
+          <li><b>India + abroad</b><span>State, All India and international</span></li>
+          <li><b>Start to finish</b><span>Choice filling to reporting day</span></li>
+        </ul>
+      </div>
+
+      <div className="hero-where reveal" style={{ '--d': '1.1s' }}>
+        <p className="hero-where-now" key={i}><span>{SLIDES[i].place}</span><small>{SLIDES[i].label}</small></p>
+        <div className="hero-dots" role="tablist" aria-label="Hero photos">
+          {SLIDES.map((s, k) => (
+            <button key={s.img} role="tab" aria-selected={k === i} aria-label={s.place} className={k === i ? 'on' : ''} onClick={() => setI(k)}><i /></button>
+          ))}
         </div>
       </div>
-      <figure className="hero-card reveal" style={{ '--d': '.9s' }}>
-        <img src="/img/students-bhu.jpg" alt="Medical students in white coats walking to class" />
-        <figcaption><b>UG and PG, India and abroad</b>MBBS, BDS, BAMS, BHMS, BUMS, BNYS, MD, MS</figcaption>
-      </figure>
-      <a className="hero-scroll" href="#journey"><span aria-hidden="true" />Follow a student’s admission</a>
+
+      <div className="hero-strip" aria-label="Medical students around the world">
+        <div className="hero-strip-track">
+          {[...STRIP, ...STRIP].map(([src, cap], k) => (
+            <figure key={k} aria-hidden={k >= STRIP.length}>
+              <img src={src} alt={k < STRIP.length ? cap : ''} loading="lazy" />
+              <figcaption>{cap}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
     </section>
   )
 }
@@ -182,7 +238,7 @@ export default function App() {
     const io = new IntersectionObserver((es) => es.forEach((e) => {
       if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) }
     }), { threshold: 0.2 })
-    document.querySelectorAll('.split, .reveal').forEach((el) => io.observe(el))
+    document.querySelectorAll('.ws, .reveal').forEach((el) => io.observe(el))
     return () => io.disconnect()
   }, [])
   return (

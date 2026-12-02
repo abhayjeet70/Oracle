@@ -6,10 +6,14 @@
 
 /* captions */
 .j-caps { position: absolute; left: clamp(20px, 6vw, 96px); bottom: clamp(64px, 12vh, 120px); width: min(500px, calc(100% - 40px)); }
-.j-cap { position: absolute; left: 0; right: 0; bottom: 0; visibility: hidden; opacity: 0; padding-left: 22px; border-left: 3px solid var(--crimson); }
-.j-cap h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 3.2vw, 44px); line-height: 1.12; margin: 6px 0 12px; color: var(--ink); }
+.j-cap { position: absolute; left: 0; right: 0; bottom: 0; visibility: hidden; opacity: 0; padding: 24px 28px 26px; border-radius: 20px;
+  background: rgba(255,255,255,.78); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 30px 70px -30px rgba(16,24,40,.55), inset 0 0 0 1px rgba(255,255,255,.6); overflow: hidden; }
+.j-cap::before { content: ''; position: absolute; inset: 0 0 auto; height: 5px; background: linear-gradient(90deg, #a51c30, #f2a541, #2a9d8f, #1f5fa8); }
+.j-cap h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(28px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -.015em; margin: 6px 0 12px; color: #14213a; }
 .j-cap p { margin: 0; font-size: 16px; line-height: 1.6; color: #3e4856; max-width: 42ch; }
-.j-step { font-size: 13px !important; color: var(--crimson) !important; font-weight: 600; }
+.j-step { display: inline-block; font-size: 12px !important; letter-spacing: .06em; text-transform: uppercase; color: #fff !important; font-weight: 700;
+  padding: 5px 10px; border-radius: 999px; background: linear-gradient(90deg, #a51c30, #d2463c); }
 
 /* 2D layers */
 .j-ov { position: absolute; right: clamp(20px, 6vw, 96px); top: 50%; translate: 0 -50%; width: min(400px, calc(100% - 40px)); visibility: hidden; opacity: 0;
