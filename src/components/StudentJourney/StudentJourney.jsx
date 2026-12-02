@@ -33,11 +33,13 @@ export default function StudentJourney({ ctaHref = '#contact' }) {
     // frames load coarse-to-fine; a frame not loaded yet is stood in for by the nearest one that is
     const ids = Object.keys(FRAMES).map(Number).sort((a, b) => a - b)
     const cache = {}
+    let raf = 0
+    const queue = () => { raf ||= requestAnimationFrame(() => { raf = 0; draw() }) }
     const img = (id, k) => {
       const key = `${id}/${k}`
       if (!cache[key]) {
         const im = (cache[key] = new Image())
-        im.onload = draw
+        im.onload = queue
         im.src = `/journey/${set}/${id}/${String(k + 1).padStart(3, '0')}.webp`
       }
       return cache[key]
@@ -50,16 +52,24 @@ export default function StudentJourney({ ctaHref = '#contact' }) {
       }
       img(id, k)
     }
-    function draw() {
-      const layers = frameAt(tl.time(), ids).map((l) => ({ ...l, im: nearest(l.id, Math.round(l.p * (FRAMES[l.id] - 1))) }))
-      if (!ready(layers[0].im)) return
+    const paint = (im, a, z) => {
       const { width: W, height: H } = canvas
-      for (const { im, a } of layers) {
+      const s = Math.max(W / im.naturalWidth, H / im.naturalHeight) * z
+      const w = im.naturalWidth * s, h = im.naturalHeight * s
+      ctx.globalAlpha = a
+      ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h)
+    }
+    // between two frames, blend them by the fraction, so slow scrolling glides instead of stepping
+    function draw() {
+      const layers = frameAt(tl.time(), ids).map((l) => {
+        const f = l.p * (FRAMES[l.id] - 1), k = Math.floor(f)
+        return { ...l, im: nearest(l.id, k), im2: cache[`${l.id}/${k + 1}`], fr: f - k }
+      })
+      if (!ready(layers[0].im)) return
+      for (const { im, im2, fr, a, z } of layers) {
         if (!ready(im)) continue
-        const s = Math.max(W / im.naturalWidth, H / im.naturalHeight)
-        const w = im.naturalWidth * s, h = im.naturalHeight * s
-        ctx.globalAlpha = a
-        ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h)
+        paint(im, a, z)
+        if (fr > 0.02 && ready(im2)) paint(im2, a * fr, z)
       }
       ctx.globalAlpha = 1
     }
@@ -67,6 +77,7 @@ export default function StudentJourney({ ctaHref = '#contact' }) {
       const d = Math.min(devicePixelRatio || 1, 1.5)
       canvas.width = Math.round(canvas.clientWidth * d)
       canvas.height = Math.round(canvas.clientHeight * d)
+      ctx.imageSmoothingQuality = 'high'
       draw()
     }
     const preload = () => { for (const step of [8, 4, 2, 1]) for (const id of ids) for (let k = 0; k < FRAMES[id]; k += step) img(id, k) }
@@ -91,12 +102,12 @@ export default function StudentJourney({ ctaHref = '#contact' }) {
       start: 'top top',
       end: () => '+=' + innerHeight * (innerWidth < 768 ? 6 : 8),
       pin: true,
-      scrub: 0.9,
+      scrub: 1.2,
       invalidateOnRefresh: true,
       onRefresh: size,
     })
     if (import.meta.env.DEV) window.__journeyST = st // lets screenshot scripts skip the scrub easing
-    return () => { st.kill(); warm.kill(); tl.kill() }
+    return () => { st.kill(); warm.kill(); tl.kill(); cancelAnimationFrame(raf) }
   }, [])
 
   return (
