@@ -1,37 +1,55 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useGLTF } from '@react-three/drei'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
-import { AdditiveAnimationBlendMode, AnimationMixer, AnimationUtils } from 'three'
+import { AdditiveAnimationBlendMode, AnimationMixer, AnimationUtils, Color, Quaternion, Vector3 } from 'three'
 
-// Rigged, motion-captured mannequin (three.js example asset, Mixamo animations).
-const MODEL = '/models/Xbot.glb'
+// Human student (three.js "Michelle", Mixamo rig). Her only clip is a dance, so we borrow the
+// idle/walk/agree mocap from Xbot: same bone names, but Michelle's armature root is rotated +90° on X,
+// so the hips tracks are re-expressed in her frame.
+const MODEL = '/models/Michelle.glb'
+const ANIMS = '/models/Xbot.glb'
 useGLTF.preload(MODEL)
+useGLTF.preload(ANIMS)
+const FIX = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2)
+const retarget = (clip) => {
+  const c = clip.clone()
+  const q = new Quaternion(), v = new Vector3()
+  for (const t of c.tracks) {
+    if (!/Hips\.(quaternion|position)$/.test(t.name)) continue
+    const n = t.name.endsWith('quaternion') ? 4 : 3
+    for (let i = 0; i < t.values.length; i += n) {
+      if (n === 4) q.fromArray(t.values, i).premultiply(FIX).toArray(t.values, i)
+      else v.fromArray(t.values, i).applyQuaternion(FIX).toArray(t.values, i)
+    }
+  }
+  return c
+}
 
 export const CH = {} // id -> { group, mixer, idle, walk, agree, prev, w, nod }
 const STRIDE = 1.55 // metres covered by one full walk cycle
 
 export function Character({ id, p, yaw = 0, body, joints }) {
-  const { scene, animations } = useGLTF(MODEL)
+  const { scene } = useGLTF(MODEL)
+  const { animations } = useGLTF(ANIMS)
   const group = useRef()
   const obj = useMemo(() => {
     const c = clone(scene)
     c.traverse((o) => {
       if (!o.isMesh) return
       o.castShadow = o.receiveShadow = true
+      o.frustumCulled = false
       o.material = o.material.clone()
-      o.material.color.set(o.material.name.includes('Joints') ? joints : body)
-      o.material.roughness = 0.5
-      o.material.metalness = 0.05
+      o.material.color.lerp(new Color(body), 0.35) // light per-person tint so the crowd isn't clones
     })
     return c
   }, [scene, body, joints])
 
   useLayoutEffect(() => {
     const mixer = new AnimationMixer(obj)
-    const clip = (n) => animations.find((a) => a.name === n)
+    const clip = (n) => retarget(animations.find((a) => a.name === n))
     const idle = mixer.clipAction(clip('idle'))
     const walk = mixer.clipAction(clip('walk'))
-    const agree = mixer.clipAction(AnimationUtils.makeClipAdditive(clip('agree').clone()))
+    const agree = mixer.clipAction(AnimationUtils.makeClipAdditive(clip('agree')))
     agree.blendMode = AdditiveAnimationBlendMode
     ;[idle, walk, agree].forEach((a) => a.play())
     walk.timeScale = 0 // walk time is driven by distance travelled, so feet never slide and scrolling back reverses the gait

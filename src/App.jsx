@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import StudentJourney from './components/StudentJourney/StudentJourney'
 
 /* ---- Content: edit here. Replace placeholder entries with real photos/videos (put files in /public). ---- */
@@ -39,6 +39,9 @@ const CREDITS = [
   ['Medical College and Hospital, Kolkata', 'Pinakpani', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Main_building_of_Calcutta_Medical_College_and_Hospital_03.jpg'],
   ['AIIMS Bhopal', 'Suyash Dwivedi', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:AIIMS_Bhopal_Building_Front_(1).jpg'],
   ['Osmania Medical College', 'Mouryan', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Main_building_of_Osmania_Medical_College.jpg'],
+  ['Women medical students, BHU', 'Adam Jones', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Women_Medical_Students_-_Banaras_Hindu_University_-_Varanasi_-_Uttar_Pradesh_-_India_(12519240763).jpg'],
+  ['Students in a JNU laboratory', 'Ambujmishra89', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Prof_Satish_Chandra_Garkoti_with_his_students_in_his_Plant_Ecology_Laboratory,_School_of_Environmental_Sciences,_Jawaharlal_Nehru_University,_New_Delhi,_India.jpg'],
+  ['Science laboratory, St Aloysius College', 'St Aloysius College', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Postgraduate_science_laboratory_at_St_Aloysius_College,_Mangalore,_Karnataka,_India_(2017).jpg'],
   ['Stethoscope', 'Jacek Halicki', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:2023_Stetoskop.jpg'],
 ]
 const SERVICES = [
@@ -59,28 +62,57 @@ const initials = (s) => s.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpp
 const Photo = ({ src, label, className = '' }) =>
   src ? <img className={'photo ' + className} src={src} alt={label} loading="lazy" /> : <div className={'photo photo-ph ' + className} role="img" aria-label={`${label} (photo to be added)`}>{initials(label)}</div>
 
+const PILLARS = [
+  { t: 'Curriculum', d: 'We explain what each programme actually teaches, from anatomy labs to internships, so the course fits the student.', img: '/img/lab-aloysius.jpg' },
+  { t: 'Inclusivity', d: 'Every category, every state, every budget. Reserved, NRI and management seats are counselled with the same care.', img: '/img/students-lab.jpg' },
+  { t: 'Principles', d: 'Honest advice over easy promises. We show closing ranks and real fees, and say so when an option is out of reach.', img: '/img/students-bhu.jpg' },
+  { t: 'Smooth process', d: 'One team from result day to reporting day: registration, choice filling, documents and joining.', img: '/img/stethoscope.jpg' },
+]
+
+// Word-by-word heading reveal; App's observer adds .in when it scrolls into view.
+const Split = ({ text, as: T = 'h2', className = '' }) => (
+  <T className={'split ' + className} aria-label={text}>
+    {text.split(' ').map((w, i) => <span key={i} aria-hidden="true" style={{ '--i': i }}><span>{w}</span></span>)}
+  </T>
+)
+
 function Hero() {
   return (
     <section className="hero" id="top">
+      <img className="hero-bg" src="/img/calcutta-mc.jpg" alt="" fetchpriority="high" />
+      <div className="hero-glow" aria-hidden="true" />
       <div className="hero-copy">
-        <p className="hero-kicker">Oracle Medical Advisory, Bhopal</p>
-        <h1>From NEET result to medical college, with someone beside you.</h1>
-        <p className="hero-lead">Counselling for MBBS, BDS, AYUSH and MD/MS across government, private, deemed and international colleges, based on your score, budget and goals.</p>
-        <div className="hero-actions">
+        <p className="hero-kicker reveal">Oracle Medical Advisory, Bhopal</p>
+        <Split as="h1" text="From NEET result to medical college, with someone beside you." />
+        <p className="hero-lead reveal" style={{ '--d': '.5s' }}>Counselling for MBBS, BDS, AYUSH and MD/MS across government, private, deemed and international colleges, based on your score, budget and goals.</p>
+        <div className="hero-actions reveal" style={{ '--d': '.7s' }}>
           <a className="btn btn-primary" href="#contact">Book a counselling session</a>
-          <a className="btn btn-quiet" href={'tel:+91' + PHONES[0]}>Call +91 {PHONES[0].slice(0, 5)} {PHONES[0].slice(5)}</a>
+          <a className="btn btn-glass" href={'tel:+91' + PHONES[0]}>Call +91 {PHONES[0].slice(0, 5)} {PHONES[0].slice(5)}</a>
         </div>
-        <ul className="hero-facts">
-          <li><b>UG and PG</b>MBBS, BDS, BAMS, BHMS, BUMS, BNYS, MD, MS</li>
-          <li><b>India and abroad</b>State, All India and international counselling</li>
-        </ul>
       </div>
-      <figure className="hero-media">
-        <img className="hero-main" src="/img/calcutta-mc.jpg" alt="Columned façade of the Medical College and Hospital, Kolkata" fetchpriority="high" />
-        <img className="hero-inset" src="/img/stethoscope.jpg" alt="" loading="lazy" />
-        <figcaption>Medical College and Hospital, Kolkata</figcaption>
+      <figure className="hero-card reveal" style={{ '--d': '.9s' }}>
+        <img src="/img/students-bhu.jpg" alt="Medical students in white coats walking to class" />
+        <figcaption><b>UG and PG, India and abroad</b>MBBS, BDS, BAMS, BHMS, BUMS, BNYS, MD, MS</figcaption>
       </figure>
-      <a className="hero-scroll" href="#journey">Follow a student’s admission, step by step</a>
+      <a className="hero-scroll" href="#journey"><span aria-hidden="true" />Follow a student’s admission</a>
+    </section>
+  )
+}
+
+function Pillars() {
+  return (
+    <section className="section pillars-sec" id="pillars">
+      <div className="wrap">
+        <Split text="What every admission at Oracle stands on" />
+        <div className="pillars">
+          {PILLARS.map((p, i) => (
+            <article key={p.t} className="pillar reveal" style={{ '--d': i * 0.12 + 's' }}>
+              <img src={p.img} alt="" loading="lazy" />
+              <div><h3>{p.t}</h3><p>{p.d}</p></div>
+            </article>
+          ))}
+        </div>
+      </div>
     </section>
   )
 }
@@ -107,7 +139,7 @@ const Section = ({ id, title, intro, children, tone = '' }) => (
   <section id={id} className={'section ' + tone}>
     <div className="wrap split">
       <header className="section-head">
-        <h2>{title}</h2>
+        <Split text={title} />
         {intro && <p>{intro}</p>}
       </header>
       <div className="section-body">{children}</div>
@@ -146,12 +178,20 @@ function Enquiry() {
 }
 
 export default function App() {
+  useEffect(() => {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) }
+    }), { threshold: 0.2 })
+    document.querySelectorAll('.split, .reveal').forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
   return (
     <>
       <Nav />
       <main>
         <Hero />
         <StudentJourney ctaHref="#contact" />
+        <Pillars />
 
         <Section id="founders" title="The people behind Oracle" intro="Every family speaks directly with the founders and the counselling team, from the first call to the final round.">
           <div className="founders">
@@ -252,7 +292,7 @@ export default function App() {
         </div>
         <p className="credits">Photos from Wikimedia Commons: {CREDITS.map(([what, who, lic, url], i) => (
           <span key={url}>{i ? '; ' : ''}<a href={url} target="_blank" rel="noopener">{what}</a> by {who}, {lic}</span>
-        ))}. 3D character: three.js example model with Mixamo animations.</p>
+        ))}. 3D characters: three.js example models with Mixamo animations.</p>
       </footer>
       <a className="wa-float" href={`https://wa.me/${WA}`} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
         <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z" /></svg>

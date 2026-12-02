@@ -1,6 +1,6 @@
 import { Suspense, useLayoutEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Environment, SoftShadows } from '@react-three/drei'
+import { Environment } from '@react-three/drei'
 import { Vector3 } from 'three'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -65,7 +65,7 @@ function Director({ section }) {
 
   return (
     <directionalLight ref={sun} intensity={2.6} color="#fff1dc" castShadow
-      shadow-mapSize={[2048, 2048]} shadow-bias={-0.0003} shadow-normalBias={0.03}
+      shadow-mapSize={[1024, 1024]} shadow-bias={-0.0003} shadow-normalBias={0.03}
       shadow-camera-left={-30} shadow-camera-right={30} shadow-camera-top={30} shadow-camera-bottom={-30} shadow-camera-far={120} />
   )
 }
@@ -77,8 +77,7 @@ export default function StudentJourney({ ctaHref = '#contact' }) {
   return (
     <section className="j" ref={section} id="journey" aria-label="The journey to your future">
       <div className="j-stage">
-        <Canvas className="j-canvas" shadows dpr={[1, 1.75]} camera={{ fov: portrait ? 55 : 35, position: [46, 34, 84], near: 0.1, far: 500 }} aria-hidden="true">
-          <SoftShadows size={14} samples={10} focus={0.6} />
+        <Canvas className="j-canvas" shadows dpr={[1, 1.5]} gl={{ powerPreference: 'high-performance' }} camera={{ fov: portrait ? 55 : 35, position: [46, 34, 84], near: 0.1, far: 500 }} aria-hidden="true">
           <fog attach="fog" args={['#dfe6ea', 90, 260]} />
           <hemisphereLight args={['#eaf2ff', '#8a7f6a', 0.5]} />
           <Suspense fallback={null}>
