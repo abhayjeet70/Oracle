@@ -49,6 +49,7 @@ const CREDITS = [
   ['Tbilisi State Medical University', 'US Embassy Tbilisi', 'Public domain', 'https://commons.wikimedia.org/wiki/File:US_Ambassador_Norland_at_Tbilisi_State_Medical_University,_2014.jpg'],
   ['Graduation, Nagasaki University', 'Masoud Akbari', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Medical_student_graduation_ceremony_in_Nagasaki_University_-_panoramio_(1).jpg'],
   ['A medical student performs eye examination', 'Sushil Dawka', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:A_medical_student_performs_eye_examination.jpg'],
+  ['Student using laptop', 'techsrc2371', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Student_using_Laptop.jpg'],
   ['Stethoscope', 'Jacek Halicki', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:2023_Stetoskop.jpg'],
 ]
 const SERVICES = [
@@ -118,7 +119,7 @@ function Hero() {
       <div className="hero-grade" aria-hidden="true" />
 
       <div className="hero-copy">
-        <p className="hero-kicker reveal"><span className="dot" />NEET UG &amp; PG counselling · Bhopal · India and abroad</p>
+        <p className="hero-kicker reveal">NEET UG &amp; PG counselling · Bhopal</p>
         <Split as="h1" text="Your journey to a white coat starts here." />
         <p className="hero-lead reveal" style={{ '--d': '.55s' }}>Oracle Medical Advisory guides students from NEET result to their first day at a medical college: government, private and deemed seats in India, and NMC-recognised universities abroad.</p>
         <div className="hero-actions reveal" style={{ '--d': '.75s' }}>
@@ -348,7 +349,7 @@ export default function App() {
         </div>
         <p className="credits">Photos from Wikimedia Commons: {CREDITS.map(([what, who, lic, url], i) => (
           <span key={url}>{i ? '; ' : ''}<a href={url} target="_blank" rel="noopener">{what}</a> by {who}, {lic}</span>
-        ))}. 3D characters: three.js example models with Mixamo animations.</p>
+        ))}. </p>
       </footer>
       <a className="wa-float" href={`https://wa.me/${WA}`} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
         <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z" /></svg>
