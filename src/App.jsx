@@ -16,15 +16,16 @@ const APPROACH = [
   ['Stay through every round', 'Choice filling, round-by-round strategy and upgrades, until the seat is final.'],
   ['Finish the paperwork', 'Documents, verification and reporting, so nothing is missed on the day.'],
 ]
+// campus: illustrative still from the journey film, shown until the student's own photo is added
 const STORIES = [
-  { name: 'Student name', college: 'College name, State', course: 'MBBS', detail: 'NEET score and AIR', photo: '', quote: 'Add the student’s own words about their admission.' },
-  { name: 'Student name', college: 'College name, State', course: 'BDS', detail: 'NEET score and AIR', photo: '', quote: 'Add the student’s own words about their admission.' },
-  { name: 'Student name', college: 'University name, Country', course: 'MBBS abroad', detail: 'NEET qualified', photo: '', quote: 'Add the student’s own words about their admission.' },
+  { name: 'Student name', college: 'College name, State', course: 'MBBS', detail: 'NEET score and AIR', photo: '', campus: ['/img/film/gate.jpg', 'A student walking through a college gate'], quote: 'Add the student’s own words about their admission.' },
+  { name: 'Student name', college: 'College name, State', course: 'BDS', detail: 'NEET score and AIR', photo: '', campus: ['/img/film/library.jpg', 'A student handing documents to a librarian'], quote: 'Add the student’s own words about their admission.' },
+  { name: 'Student name', college: 'University name, Country', course: 'MBBS abroad', detail: 'NEET qualified', photo: '', campus: ['/img/film/campus-dusk.jpg', 'A university campus at dusk'], quote: 'Add the student’s own words about their admission.' },
 ]
 const VIDEOS = [
-  { title: 'My counselling journey', who: 'Student', src: '', poster: '' },
-  { title: 'Joining my medical college', who: 'Student', src: '', poster: '' },
-  { title: 'Why we trusted Oracle', who: 'Parent', src: '', poster: '' },
+  { title: 'My counselling journey', who: 'Student', src: '', poster: '/img/film/counselling.jpg' },
+  { title: 'Joining my medical college', who: 'Student', src: '', poster: '/img/film/steps.jpg' },
+  { title: 'Why we trusted Oracle', who: 'Parent', src: '', poster: '/img/film/celebration.jpg' },
 ]
 const UG = [['MBBS', 'Bachelor of Medicine and Bachelor of Surgery'], ['BDS', 'Bachelor of Dental Surgery'], ['BAMS', 'Ayurvedic Medicine and Surgery'], ['BHMS', 'Homoeopathic Medicine and Surgery'], ['BUMS', 'Unani Medicine and Surgery'], ['BNYS', 'Naturopathy and Yogic Sciences']]
 const PG = [['MD', 'Doctor of Medicine'], ['MS', 'Master of Surgery'], ['MD/MS Ayurveda', 'Postgraduate Ayurveda'], ['Other PG courses', 'Other applicable postgraduate medical courses']]
@@ -192,15 +193,16 @@ function Nav() {
   )
 }
 
-const Section = ({ id, title, intro, children, tone = '' }) => (
+const Section = ({ id, title, intro, children, tone = '', bleed }) => (
   <section id={id} className={'section ' + tone}>
     <div className="wrap split">
       <header className="section-head">
         <Split text={title} />
         {intro && <p>{intro}</p>}
       </header>
-      <div className="section-body">{children}</div>
+      {children && <div className="section-body">{children}</div>}
     </div>
+    {bleed}
   </section>
 )
 
@@ -273,7 +275,7 @@ export default function App() {
           <div className="stories">
             {STORIES.map((s, i) => (
               <article key={i} className="story">
-                <Photo src={s.photo} label={s.name} />
+                <Photo src={s.photo || s.campus[0]} label={s.photo ? s.name : s.campus[1]} />
                 <blockquote>{s.quote}</blockquote>
                 <p className="story-who"><b>{s.name}</b>{s.course}, {s.college}</p>
                 <p className="story-meta">{s.detail}</p>
@@ -282,18 +284,21 @@ export default function App() {
           </div>
         </Section>
 
-        <Section id="videos" tone="tone-ink" title="In their own words" intro="Students and parents on counselling, admission and the first months at college.">
-          <div className="videos">
-            {VIDEOS.map((v, i) => (
-              <figure key={i} className="video">
-                {v.src
-                  ? <video src={v.src} poster={v.poster} controls preload="none" playsInline />
-                  : <div className="video-ph"><span className="play" aria-hidden="true" /><small>Video to be added</small></div>}
-                <figcaption><b>{v.title}</b>{v.who}</figcaption>
-              </figure>
-            ))}
+        <Section id="videos" tone="tone-ink" title="In their own words" intro="Students and parents on counselling, admission and the first months at college." bleed={
+          // the cards drift left to right; the set repeats so the loop has no gap (copies hidden from screen readers)
+          <div className="videos reveal">
+            <div className="videos-track">
+              {[0, 1, 2, 3].flatMap((copy) => VIDEOS.map((v, i) => (
+                <figure key={copy + '-' + i} className="video" style={{ '--i': copy * 3 + i }} aria-hidden={copy ? 'true' : undefined}>
+                  {v.src
+                    ? <video src={v.src} poster={v.poster} controls preload="none" playsInline tabIndex={copy ? -1 : undefined} />
+                    : <div className="video-ph"><img src={v.poster} alt="" loading="lazy" /><span className="play" aria-hidden="true" /><small>Video coming soon</small></div>}
+                  <figcaption><b>{v.title}</b>{v.who}</figcaption>
+                </figure>
+              )))}
+            </div>
           </div>
-        </Section>
+        } />
 
         <Section id="about" title="About Oracle" intro="A medical admission counselling and consultancy practice based in Bhopal.">
           <div className="prose">
@@ -347,9 +352,12 @@ export default function App() {
           <span>© {new Date().getFullYear()} Oracle Medical Advisory</span>
           <span>Bhopal, Madhya Pradesh</span>
         </div>
-        <p className="credits">Photos from Wikimedia Commons: {CREDITS.map(([what, who, lic, url], i) => (
-          <span key={url}>{i ? '; ' : ''}<a href={url} target="_blank" rel="noopener">{what}</a> by {who}, {lic}</span>
-        ))}. </p>
+        <details className="credits">
+          <summary>Photo credits</summary>
+          <p>Photos from Wikimedia Commons: {CREDITS.map(([what, who, lic, url], i) => (
+            <span key={url}>{i ? '; ' : ''}<a href={url} target="_blank" rel="noopener">{what}</a> by {who}, {lic}</span>
+          ))}.</p>
+        </details>
       </footer>
       <a className="wa-float" href={`https://wa.me/${WA}`} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
         <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z" /></svg>

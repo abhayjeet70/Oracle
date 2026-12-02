@@ -78,12 +78,32 @@ h1, h2, h3 { text-wrap: balance; }
 .story-who b { display: block; color: var(--ink); font-size: 16px; }
 .story-meta { margin: 6px 0 0; font-size: 14px; color: var(--crimson); }
 
-.videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; }
-.video { margin: 0; }
-.video video, .video-ph { width: 100%; aspect-ratio: 3 / 4; background: #233041; object-fit: cover; }
-.video-ph { display: grid; place-content: center; justify-items: center; gap: 14px; color: #8b97a6; font-size: 13px; }
-.play { width: 64px; height: 64px; border-radius: 50%; border: 1.5px solid #8b97a6; position: relative; }
-.play::after { content: ''; position: absolute; left: 26px; top: 21px; border: 11px solid transparent; border-left: 16px solid #e9ecf0; border-right: 0; }
+/* "In their own words": cards sweep in from the left, then drift left to right on a loop */
+.videos { margin-top: clamp(36px, 5vw, 60px); overflow: hidden; padding: 14px 0 10px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.videos.reveal { opacity: 1; transform: none; }
+.videos-track { display: flex; width: max-content; perspective: 1400px; animation: drift 70s linear infinite; }
+.videos:hover .videos-track, .videos:focus-within .videos-track { animation-play-state: paused; }
+@keyframes drift { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.video { flex: none; width: clamp(230px, 23vw, 320px); margin: 0 28px 0 0; /* margin, not gap: keeps the two halves equal */
+  opacity: 0; transform: translateX(-160px) rotateY(28deg) scale(.9); filter: blur(8px);
+  transition: opacity .9s ease, transform 1.3s cubic-bezier(.16,1,.3,1), filter 1s ease; transition-delay: calc(var(--i) * 90ms); }
+.videos.in .video { opacity: 1; transform: none; filter: none; }
+.video video, .video-ph { width: 100%; aspect-ratio: 3 / 4; background: #233041; object-fit: cover; border-radius: 8px; }
+.video-ph { position: relative; overflow: hidden; isolation: isolate; display: grid; place-items: center;
+  transition: transform .7s cubic-bezier(.2,.8,.2,1), box-shadow .7s; box-shadow: 0 18px 40px -24px rgba(0,0,0,.7); }
+.video-ph img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s cubic-bezier(.2,.8,.2,1); }
+.video-ph::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(12,20,32,0) 35%, rgba(12,20,32,.72)); }
+.video-ph small { position: absolute; left: 14px; top: 14px; padding: 5px 11px; border-radius: 99px; font-size: 12px; color: #eef1f5;
+  background: rgba(12,20,32,.5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.video:hover .video-ph { transform: translateY(-12px); box-shadow: 0 40px 70px -28px rgba(0,0,0,.85); }
+.video:hover .video-ph img { transform: scale(1.08); }
+.play { width: 66px; height: 66px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.85); position: relative;
+  background: rgba(255,255,255,.12); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: transform .5s cubic-bezier(.2,.8,.2,1), background .5s; }
+.play::before { content: ''; position: absolute; inset: -1.5px; border-radius: 50%; border: 1.5px solid #fff; animation: ring 2.4s ease-out infinite; }
+@keyframes ring { from { transform: scale(1); opacity: .7; } to { transform: scale(1.7); opacity: 0; } }
+.video:hover .play { transform: scale(1.12); background: rgba(165,28,48,.85); border-color: transparent; }
+.play::after { content: ''; position: absolute; left: 27px; top: 22px; border: 11px solid transparent; border-left: 16px solid #fff; border-right: 0; }
 .video figcaption { margin-top: 14px; font-size: 14px; color: #a9b2be; }
 .video figcaption b { display: block; color: #fff; font: 400 18px/1.3 var(--serif); margin-bottom: 2px; }
 
@@ -202,6 +222,8 @@ h1, h2, h3 { text-wrap: balance; }
 .reveal.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .ws > span > span, .reveal { transform: none; opacity: 1; transition: none; }
+  .videos-track, .play::before { animation: none; }
+  .video { opacity: 1; transform: none; filter: none; transition: none; }
 }
 
 /* pillars: student photo cards */
@@ -221,4 +243,7 @@ h1, h2, h3 { text-wrap: balance; }
 .footer { display: block; }
 .footer-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .credits { margin: 14px 0 0; font-size: 12.5px; line-height: 1.6; color: #6f7b89; }
+.credits summary { cursor: pointer; width: max-content; color: #8b97a6; }
+.credits summary:hover { color: #c9d0d8; }
+.credits p { margin: 10px 0 0; }
 .credits a { color: #a9b2be; }
