@@ -1,9 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { buildJourney } from './journeyTimeline'
-import { Person, LOOKS } from './Person'
-import { Defs, GroundBack, GroundFront, MidLayer, FarLayer, Clouds, ForeLayer, WORLD } from './Campus'
+import { buildJourney, frameAt, T } from './journeyTimeline'
+import FRAMES from './frames.json' // clip id -> frame count, written by `npm run frames`
 import './StudentJourney.css'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -20,53 +19,72 @@ const CAPTIONS = [
 const FIELDS = [['Student name', 'Aarav Sharma'], ['NEET score', '642'], ['Category', 'General'], ['Preferred course', 'MBBS'], ['Preferred state', 'Madhya Pradesh']]
 const DOCS = ['Class 10 marksheet', 'Class 12 marksheet', 'NEET scorecard', 'Aadhaar card', 'Passport photographs']
 
-// Parallax layers: factor = how fast the layer moves relative to the walkway; width in stage units.
-export const LAYERS = [
-  { key: 'clouds', f: 0.12, w: 4400, C: Clouds },
-  { key: 'far', f: 0.35, w: 6000, C: FarLayer },
-  { key: 'mid', f: 0.7, w: WORLD, C: MidLayer },
-  { key: 'ground', f: 1, w: WORLD, C: null },
-  { key: 'fore', f: 1.3, w: 13200, C: ForeLayer },
-]
-
-const CAST = [
-  { id: 'peerB', look: LOOKS.peer2, x: 1750, dir: -1, s: 1.02 },
-  { id: 'peerA', look: LOOKS.peer1, x: 1000, s: 1.02, prop: 'books', pose: 'hold' },
-  { id: 'counsellor', look: LOOKS.counsellor, x: 2475, dir: -1, s: 1.08, prop: 'tablet', pose: 'hold' },
-  { id: 'peerC', look: LOOKS.peer3, x: 2660, dir: -1, prop: 'book', pose: 'read' },
-  { id: 'professor', look: LOOKS.professor, x: 3600, dir: -1, s: 1.1, prop: 'books', pose: 'hold' },
-  { id: 'officer', look: LOOKS.officer, x: 4045, dir: -1, s: 1.05 },
-  { id: 'peerD', look: LOOKS.peer4, x: 4330, s: 1 },
-  { id: 'peerE', look: LOOKS.peer5, x: 4560, dir: -1, s: 1.02, prop: 'books', pose: 'hold' },
-  { id: 'registrar', look: LOOKS.registrar, x: 5690, dir: -1, s: 1.08 },
-  { id: 'doctor', look: LOOKS.doctor, x: 7300, dir: -1, s: 1.1 },
-  { id: 'peerF', look: LOOKS.peer3, x: 6760, s: 1, prop: 'book', pose: 'read' },
-  { id: 'peerG', look: LOOKS.peer1, x: 7440, dir: -1, s: 1.02 },
-  { id: 'peerH', look: LOOKS.peer2, x: 8840, s: 1.02 },
-  { id: 'aarav', look: LOOKS.aarav, x: 250, s: 1.16 },
-]
-
 export default function StudentJourney({ ctaHref = '#contact' }) {
   const section = useRef(null)
 
   useLayoutEffect(() => {
     const el = section.current
     const q = gsap.utils.selector(el)
-    const stage = q('.j-stage')[0]
-    const layers = LAYERS.map((l) => ({ ...l, node: q(`.j-layer-${l.key}`)[0] }))
-    const { tl, steps, render } = buildJourney({ q, stage, layers })
+    const canvas = q('.j-film')[0]
+    const ctx = canvas.getContext('2d')
+    const set = innerWidth < 768 ? 'm' : 'd'
+    const tl = buildJourney({ q })
+
+    // frames load coarse-to-fine; a frame not loaded yet is stood in for by the nearest one that is
+    const ids = Object.keys(FRAMES).map(Number).sort((a, b) => a - b)
+    const cache = {}
+    const img = (id, k) => {
+      const key = `${id}/${k}`
+      if (!cache[key]) {
+        const im = (cache[key] = new Image())
+        im.onload = draw
+        im.src = `/journey/${set}/${id}/${String(k + 1).padStart(3, '0')}.webp`
+      }
+      return cache[key]
+    }
+    const ready = (im) => im && im.complete && im.naturalWidth > 0
+    const nearest = (id, k) => {
+      for (let d = 0; d < FRAMES[id]; d++) {
+        if (ready(cache[`${id}/${k - d}`])) return cache[`${id}/${k - d}`]
+        if (ready(cache[`${id}/${k + d}`])) return cache[`${id}/${k + d}`]
+      }
+      img(id, k)
+    }
+    function draw() {
+      const layers = frameAt(tl.time(), ids).map((l) => ({ ...l, im: nearest(l.id, Math.round(l.p * (FRAMES[l.id] - 1))) }))
+      if (!ready(layers[0].im)) return
+      const { width: W, height: H } = canvas
+      for (const { im, a } of layers) {
+        if (!ready(im)) continue
+        const s = Math.max(W / im.naturalWidth, H / im.naturalHeight)
+        const w = im.naturalWidth * s, h = im.naturalHeight * s
+        ctx.globalAlpha = a
+        ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h)
+      }
+      ctx.globalAlpha = 1
+    }
+    const size = () => {
+      const d = Math.min(devicePixelRatio || 1, 1.5)
+      canvas.width = Math.round(canvas.clientWidth * d)
+      canvas.height = Math.round(canvas.clientHeight * d)
+      draw()
+    }
+    const preload = () => { for (const step of [8, 4, 2, 1]) for (const id of ids) for (let k = 0; k < FRAMES[id]; k += step) img(id, k) }
+
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       tl.progress(1).pause()
-      render()
       el.classList.add('j--static')
+      size()
       return () => tl.kill()
     }
+
     const rail = q('.j-rail li')
     tl.eventCallback('onUpdate', () => {
-      render()
+      draw()
       const t = tl.time()
-      rail.forEach((li, i) => li.classList.toggle('on', t >= steps[i] && (i === 5 || t < steps[i + 1])))
+      rail.forEach((li, i) => li.classList.toggle('on', t >= T[i] && (i === 5 || t < T[i + 1])))
     })
+    const warm = ScrollTrigger.create({ trigger: el, start: 'top bottom+=150%', once: true, onEnter: preload })
     const st = ScrollTrigger.create({
       animation: tl,
       trigger: el,
@@ -75,30 +93,16 @@ export default function StudentJourney({ ctaHref = '#contact' }) {
       pin: true,
       scrub: 0.9,
       invalidateOnRefresh: true,
-      onRefresh: render,
+      onRefresh: size,
     })
     if (import.meta.env.DEV) window.__journeyST = st // lets screenshot scripts skip the scrub easing
-    return () => { st.kill(); tl.kill() }
+    return () => { st.kill(); warm.kill(); tl.kill() }
   }, [])
 
   return (
-    <section className="j" ref={section} id="journey" aria-label="The journey to your future: an illustrated walk through admission">
+    <section className="j" ref={section} id="journey" aria-label="The journey to your future: a student's walk through admission">
       <div className="j-stage">
-        <div className="j-sun" aria-hidden="true" />
-        {LAYERS.map(({ key, w, C }) => (
-          <svg key={key} className={`j-layer j-layer-${key}`} viewBox={`0 0 ${w} 1000`} style={{ width: `calc(var(--stage-h) * ${w / 1000})` }} aria-hidden="true">
-            {key === 'ground' ? (
-              <>
-                <Defs />
-                <GroundBack />
-                {CAST.map((c) => <Person key={c.id} {...c} />)}
-                <GroundFront />
-              </>
-            ) : (
-              <>{key === 'mid' && <Defs />}<C /></>
-            )}
-          </svg>
-        ))}
+        <canvas className="j-film" aria-hidden="true" />
 
         <div className="j-caps">
           {CAPTIONS.map(([h, s], i) => (
