@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import StudentJourney from './components/StudentJourney/StudentJourney'
 
 /* ---- Content: edit here. Replace placeholder entries with real photos/videos (put files in /public). ---- */
@@ -7,8 +9,8 @@ const WA = '918305455225'
 const ADDRESS = 'LM-2A2B, A-Block, Mansarovar Complex, Near Rani Kamlapati Railway Station, Shivaji Nagar, Bhopal, Madhya Pradesh'
 
 const FOUNDERS = [
-  { name: 'Founder name', role: 'Founder and lead counsellor', photo: '', bio: 'Add the founder’s introduction: background, years in medical admission counselling, and what every family can expect from Oracle.' },
-  { name: 'Co-founder name', role: 'Co-founder, admissions strategy', photo: '', bio: 'Add the introduction: experience with state counselling, deemed universities and MBBS abroad.' },
+  { name: 'Founder name', role: 'Founder and lead counsellor', photo: '', image: '/img/stethoscope.jpg', bio: 'Add the founder’s introduction: background, years in medical admission counselling, and what every family can expect from Oracle.' },
+  { name: 'Co-founder name', role: 'Co-founder, admissions strategy', photo: '', image: '/img/film/campus-dusk.jpg', bio: 'Add the introduction: experience with state counselling, deemed universities and MBBS abroad.' },
 ]
 const APPROACH = [
   ['Understand the score', 'We read your NEET score, rank, category and domicile against last year’s closing ranks.'],
@@ -193,6 +195,15 @@ function Nav() {
   )
 }
 
+// Wikimedia Commons photos (credited below) for the scroll-driven strip under Student stories
+const GALLERY = [
+  ['/img/hero/india-batch.jpg', 'MBBS batch, Father Muller Medical College'], ['/img/students-bhu.jpg', 'Medical students, BHU Varanasi'],
+  ['/img/hero/white-coat.jpg', 'White coat ceremony'], ['/img/hero/tajikistan.jpg', 'Indian students, Avicenna Tajik State Medical University'],
+  ['/img/hero/lab-exam.jpg', 'Practical examination'], ['/img/hero/georgia.jpg', 'Tbilisi State Medical University'],
+  ['/img/hero/clinical.jpg', 'Clinical skills practice'], ['/img/hero/japan.jpg', 'Graduation, Nagasaki University'],
+  ['/img/hero/india-team.jpg', 'Medical students, Mangaluru'], ['/img/students-lab.jpg', 'Research lab, JNU New Delhi'],
+]
+
 const Section = ({ id, title, intro, children, tone = '', bleed }) => (
   <section id={id} className={'section ' + tone}>
     <div className="wrap split">
@@ -242,7 +253,25 @@ export default function App() {
       if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) }
     }), { threshold: 0.2 })
     document.querySelectorAll('.ws, .reveal').forEach((el) => io.observe(el))
-    return () => io.disconnect()
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => io.disconnect()
+
+    // scroll-scrubbed entrances: founder 1 opens out of the centre, founder 2 sweeps in sideways,
+    // story photos open from the centre in turn, and the photo strip slides across
+    gsap.registerPlugin(ScrollTrigger)
+    const ctx = gsap.context(() => {
+      const scrub = (trigger, start = 'top 92%', end = 'top 45%') => ({ trigger, start, end, scrub: 1 })
+      const [first, second] = gsap.utils.toArray('.founder')
+      if (first) gsap.fromTo(first.querySelector('.photo'), { scale: 0.35, clipPath: 'inset(50% 50% 50% 50%)', filter: 'blur(14px)' },
+        { scale: 1, clipPath: 'inset(0% 0% 0% 0%)', filter: 'blur(0px)', ease: 'none', scrollTrigger: scrub(first) })
+      if (second) gsap.fromTo(second.querySelector('.photo'), { xPercent: 140, rotate: 8, opacity: 0 },
+        { xPercent: 0, rotate: 0, opacity: 1, ease: 'none', scrollTrigger: scrub(second) })
+      gsap.utils.toArray('.founder > div').forEach((d, i) => gsap.fromTo(d, { x: i ? -80 : 80, opacity: 0 }, { x: 0, opacity: 1, ease: 'none', scrollTrigger: scrub(d, 'top 90%', 'top 60%') }))
+      gsap.utils.toArray('.story').forEach((st, i) => gsap.fromTo(st.querySelector('.photo'),
+        { clipPath: 'inset(50% 50% 50% 50%)', scale: 0.6, x: (i % 2 ? 1 : -1) * 120 },
+        { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, x: 0, ease: 'none', scrollTrigger: scrub(st) }))
+      gsap.fromTo('.gallery-track', { xPercent: 0 }, { xPercent: -45, ease: 'none', scrollTrigger: { trigger: '.gallery', start: 'top bottom', end: 'bottom top', scrub: 1 } })
+    })
+    return () => { io.disconnect(); ctx.revert() }
   }, [])
   return (
     <>
@@ -256,7 +285,7 @@ export default function App() {
           <div className="founders">
             {FOUNDERS.map((f) => (
               <article key={f.role} className="founder">
-                <Photo src={f.photo} label={f.name} />
+                <Photo src={f.photo || f.image} label={f.photo ? f.name : 'Photo to be replaced with ' + f.name} />
                 <div>
                   <h3>{f.name}</h3>
                   <p className="role">{f.role}</p>
@@ -271,7 +300,13 @@ export default function App() {
           </ol>
         </Section>
 
-        <Section id="stories" tone="tone-stone" title="Student stories" intro="Real students, the seats they secured, and what the process was like for them.">
+        <Section id="stories" tone="tone-stone" title="Student stories" intro="Real students, the seats they secured, and what the process was like for them." bleed={
+          <div className="gallery" aria-label="Medical students in India and abroad">
+            <div className="gallery-track">
+              {GALLERY.map(([src, alt], i) => <figure key={src} className={i % 2 ? 'low' : ''}><img src={src} alt={alt} loading="lazy" /><figcaption>{alt}</figcaption></figure>)}
+            </div>
+          </div>
+        }>
           <div className="stories">
             {STORIES.map((s, i) => (
               <article key={i} className="story">

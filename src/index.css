@@ -247,3 +247,13 @@ h1, h2, h3 { text-wrap: balance; }
 .credits summary:hover { color: #c9d0d8; }
 .credits p { margin: 10px 0 0; }
 .credits a { color: #a9b2be; }
+
+/* founders and stories: scroll-driven entrances need room to travel sideways */
+#founders, #stories { overflow-x: clip; }
+.founder .photo, .story .photo { will-change: transform, clip-path; }
+.gallery { margin-top: clamp(48px, 6vw, 80px); overflow: hidden; }
+.gallery-track { display: flex; gap: 20px; width: max-content; padding: 0 0 40px 6vw; will-change: transform; }
+.gallery figure { margin: 0; width: clamp(220px, 24vw, 340px); flex: none; }
+.gallery figure.low { margin-top: 48px; }
+.gallery img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; display: block; }
+.gallery figcaption { margin-top: 10px; font-size: 13px; color: var(--slate); }
