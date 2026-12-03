@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { buildJourney, filmTime, T } from './journeyTimeline'
+import FILM from './film.json'
 import './StudentJourney.css'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -29,12 +30,24 @@ export default function StudentJourney({ ctaHref = '#contact' }) {
     const size = innerWidth < 768 ? 'm' : 'd'
     const tl = buildJourney({ q })
     video.muted = video.defaultMuted = true // iOS only lets muted video be driven from script
-    video.poster = `/journey/poster-${size}.jpg`
     const load = () => {
       if (video.src) return
       video.src = `/journey/film-${size}.mp4`
-      video.addEventListener('loadeddata', () => video.play().then(() => video.pause(), () => {}), { once: true }) // wakes iOS rendering
+      video.addEventListener('loadeddata', wake, { once: true })
     }
+    // iOS paints nothing until the video has played once, and Low Power Mode blocks that without a tap
+    const wake = () => video.play().then(() => video.pause(), () => {})
+    addEventListener('touchstart', () => { load(); wake() }, { once: true, passive: true })
+    const live = () => video.classList.add('is-live')
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(live)
+    else video.addEventListener('seeked', live, { once: true })
+    const still = q('.j-still')[0]
+    let shown = 0
+    const showStill = (t) => {
+      const step = Math.max(...Object.keys(FILM.marks).map(Number).filter((s) => t >= T[s - 1]))
+      if (step !== shown) { shown = step; still.src = `/journey/still-${size}-${step}.jpg` }
+    }
+    showStill(0)
 
     // the film is scrubbed, never played: one seek in flight at a time, always heading for the latest target
     let target = 0
@@ -43,7 +56,7 @@ export default function StudentJourney({ ctaHref = '#contact' }) {
     }
     video.addEventListener('seeked', seek)
     video.addEventListener('loadedmetadata', seek)
-    const render = () => { target = filmTime(tl.time()); seek() }
+    const render = () => { const t = tl.time(); target = filmTime(t); seek(); showStill(t) }
 
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       tl.progress(1).pause()
@@ -78,6 +91,7 @@ export default function StudentJourney({ ctaHref = '#contact' }) {
   return (
     <section className="j" ref={section} id="journey" aria-label="The journey to your future: a student's walk through admission">
       <div className="j-stage">
+        <img className="j-film j-still" alt="" aria-hidden="true" />
         <video className="j-film" playsInline preload="auto" disablePictureInPicture aria-hidden="true" />
 
         <div className="j-caps">

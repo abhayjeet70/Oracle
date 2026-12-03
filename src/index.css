@@ -45,7 +45,8 @@ h1, h2, h3 { text-wrap: balance; }
 .wrap { width: min(1240px, 100% - 2 * clamp(20px, 6vw, 96px)); margin: 0 auto; }
 .split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 6vw, 96px); }
 @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
-.section-head { position: sticky; top: 108px; align-self: start; }
+.section-head { align-self: start; }
+@media (min-width: 901px) { .section-head { position: sticky; top: 108px; } }
 .section-head h2 { font: 400 clamp(34px, 3.8vw, 52px)/1.08 var(--serif); margin: 0 0 18px; }
 .section-head h2::before { content: ''; display: block; width: 48px; height: 3px; background: var(--crimson); margin-bottom: 24px; }
 .section-head p { margin: 0; color: var(--slate); line-height: 1.65; max-width: 34ch; }
@@ -259,3 +260,7 @@ h1, h2, h3 { text-wrap: balance; }
 .gallery figcaption { margin-top: 10px; font-size: 13px; color: var(--slate); }
 .wa-float { transition: opacity .3s, transform .3s; }
 .in-journey .wa-float { opacity: 0; transform: scale(.8); pointer-events: none; }
+.made-by { margin: 14px 0 0; font-size: 13px; color: #8b97a6; }
+.made-by a { color: #dfe5ee; text-decoration: underline; text-underline-offset: 3px; }
+.made-by a:hover { color: #fff; }
+/* journey still: shown under the film until the browser has actually painted a video frame */

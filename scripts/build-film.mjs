@@ -3,7 +3,7 @@
 //   SEGMENTS are in play order; step = the journey step (1 Arrival … 6 Campus) that begins with
 //   that segment. A step without a segment is covered by the one before it.
 //   ss/to trim seconds; fx = where to centre the phone crop (0 left … 1 right).
-// Writes public/journey/film-d.mp4 (1280x720), film-m.mp4 (9:16 crop), posters, and film.json:
+// Writes public/journey/film-d.mp4 (1280x720), film-m.mp4 (9:16 crop), a still per step, and film.json:
 // the film time at which each step begins.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -47,7 +47,8 @@ for (const [size, { vf, crf }] of Object.entries(SIZES)) {
   const file = `${OUT}/film-${size}.mp4`
   execFileSync(ffmpeg, ['-v', 'error', '-y', ...inputs, '-filter_complex', [...prep, ...fades].join(';'), '-map', `[${last}]`, '-an',
     '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-g', '4', '-bf', '0', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', file])
-  execFileSync(ffmpeg, ['-v', 'error', '-y', '-i', file, '-frames:v', '1', '-q:v', '3', `${OUT}/poster-${size}.jpg`])
+  // one still per step (just past its fade), shown on phones until the video paints
+  for (const [step, t] of Object.entries(marks)) execFileSync(ffmpeg, ['-v', 'error', '-y', '-ss', String(+t + (+step > 1 ? FADE / 2 : 0.2)), '-i', file, '-frames:v', '1', '-q:v', '4', `${OUT}/still-${size}-${step}.jpg`])
   console.log(`${file}: ${length(file).toFixed(2)}s`)
 }
 writeFileSync('src/components/StudentJourney/film.json', JSON.stringify({ marks, end: +at.toFixed(3) }) + '\n')

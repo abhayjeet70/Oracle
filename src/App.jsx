@@ -387,6 +387,7 @@ export default function App() {
           <span>© {new Date().getFullYear()} Oracle Medical Advisory</span>
           <span>Bhopal, Madhya Pradesh</span>
         </div>
+        <p className="made-by">Designed and developed by <a href="https://webnxt.co/" target="_blank" rel="noopener">WebNXT</a></p>
         <details className="credits">
           <summary>Photo credits</summary>
           <p>Photos from Wikimedia Commons: {CREDITS.map(([what, who, lic, url], i) => (
