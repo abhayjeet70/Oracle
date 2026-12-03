@@ -26,7 +26,8 @@ export default function StudentJourney({ ctaHref = '#contact' }) {
   useLayoutEffect(() => {
     const el = section.current
     const q = gsap.utils.selector(el)
-    const video = q('.j-film')[0]
+    const video = q('video.j-film')[0]
+    const stage = q('.j-stage')[0]
     const size = innerWidth < 768 ? 'm' : 'd'
     const tl = buildJourney({ q })
     video.muted = video.defaultMuted = true // iOS only lets muted video be driven from script
@@ -38,7 +39,7 @@ export default function StudentJourney({ ctaHref = '#contact' }) {
     // iOS paints nothing until the video has played once, and Low Power Mode blocks that without a tap
     const wake = () => video.play().then(() => video.pause(), () => {})
     addEventListener('touchstart', () => { load(); wake() }, { once: true, passive: true })
-    const live = () => video.classList.add('is-live')
+    const live = () => stage.classList.add('is-live') // a frame is really on screen: the stills can go
     if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(live)
     else video.addEventListener('seeked', live, { once: true })
     const still = q('.j-still')[0]
@@ -56,7 +57,14 @@ export default function StudentJourney({ ctaHref = '#contact' }) {
     }
     video.addEventListener('seeked', seek)
     video.addEventListener('loadedmetadata', seek)
-    const render = () => { const t = tl.time(); target = filmTime(t); seek(); showStill(t) }
+    const films = q('.j-film')
+    const render = () => {
+      const t = tl.time(), p = t / tl.duration()
+      target = filmTime(t); seek(); showStill(t)
+      // slow camera: a push-in with a gentle sway across the whole film (transform only, so it stays on the GPU)
+      const z = 1.04 + 0.1 * p, x = Math.sin(p * Math.PI * 3) * 1.2, y = Math.cos(p * Math.PI * 2) * 0.8
+      films.forEach((f) => { f.style.transform = `scale(${z.toFixed(4)}) translate(${x.toFixed(3)}%, ${y.toFixed(3)}%)` })
+    }
 
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       tl.progress(1).pause()
@@ -91,8 +99,8 @@ export default function StudentJourney({ ctaHref = '#contact' }) {
   return (
     <section className="j" ref={section} id="journey" aria-label="The journey to your future: a student's walk through admission">
       <div className="j-stage">
-        <img className="j-film j-still" alt="" aria-hidden="true" />
         <video className="j-film" playsInline preload="auto" disablePictureInPicture aria-hidden="true" />
+        <img className="j-film j-still" alt="" aria-hidden="true" />
 
         <div className="j-caps">
           {CAPTIONS.map(([h, s], i) => (
