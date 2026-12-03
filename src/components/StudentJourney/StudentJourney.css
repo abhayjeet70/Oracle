@@ -56,7 +56,7 @@
 .j-letter-foot { display: flex; align-items: flex-end; justify-content: space-between; }
 .j-letter em { font-style: normal; font-size: 13px; color: var(--slate); border-top: 1px solid var(--ink); padding-top: 6px; min-width: 150px; }
 .j-seal { width: 62px; height: 62px; border-radius: 50%; border: 3px double var(--crimson); background: radial-gradient(circle, rgba(165,28,48,.12), transparent 70%); }
-.j-sparks { position: absolute; z-index: 4; left: calc(50% - 110px); top: 46%; width: 220px; height: 0; pointer-events: none; }
+.j-sparks { position: absolute; z-index: 3; left: calc(50% - 110px); top: 46%; width: 220px; height: 0; pointer-events: none; }
 .j-sparks i { position: absolute; left: var(--x); width: 8px; height: 13px; border-radius: 2px; opacity: 0; background: var(--c); }
 
 .j-final { position: absolute; z-index: 4; color: #fff; left: clamp(20px, 6vw, 96px); top: 50%; translate: 0 -50%; max-width: 600px; visibility: hidden; opacity: 0; }
@@ -69,15 +69,41 @@
 .j-rail li.on { color: #fff; border-color: #e0475f; }
 
 @media (max-width: 767px) {
-  .j-caps { top: 80px; }
-  .j-cap { padding: 14px 16px; }
-  .j-cap h2 { font-size: 24px; }
-  .j-cap p:last-child { font-size: 14.5px; }
-  .j-ov { top: auto; bottom: 16px; translate: none; right: 12px; left: 12px; width: auto; padding: 16px; }
+  .j-caps { top: 76px; left: 12px; width: calc(100% - 24px); }
+  .j-cap { padding: 12px 14px; border-radius: 12px; }
+  .j-step { margin-bottom: 6px; font-size: 11px; }
+  .j-step span { font-size: 13px; }
+  .j-cap h2 { font-size: 21px; margin-bottom: 4px; }
+  .j-cap p:last-child { font-size: 13.5px; line-height: 1.45; }
+  /* cards: compact, pinned to the bottom, never taller than ~40% of the screen */
+  .j-ov { top: auto; bottom: 14px; translate: none; right: 12px; left: 12px; width: auto; padding: 14px; max-height: 42svh; overflow: hidden; border-radius: 10px; }
+  .j-ov-title { margin-bottom: 8px; font-size: 10.5px; }
+  .j-course { padding: 8px 10px; }
+  .j-course b { font-size: 18px; }
+  .j-course span { font-size: 12px; }
+  .j-doc-grid { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .j-doc { aspect-ratio: 3 / 4; padding: 5px; }
+  .j-doc b { font-size: 9px; }
+  .j-doc-lines { inset: 6px 5px auto; height: 22px; }
+  .j-doc-check { width: 16px; height: 16px; font-size: 9px; top: -5px; right: -5px; }
+  .j-stamp { right: 14px; bottom: 12px; font-size: 18px; padding: 3px 10px; }
+  .j-form { gap: 6px; }
+  .j-field { grid-template-columns: 92px 1fr; gap: 6px; }
+  .j-field label { font-size: 11.5px; }
+  .j-field span { padding: 5px 8px; font-size: 13px; }
+  .j-submit { margin-top: 4px; padding: 8px 14px; font-size: 13px; }
+  .j-success b { font-size: 19px; }
+  .j-success strong { font-size: 18px; }
+  .j-sparks { top: 58%; }
+  .j-final { left: 20px; right: 20px; }
+  .j-final h2 { font-size: 40px; }
+  .j-final p { font-size: 15.5px; margin-bottom: 20px; }
   .j-docs, .j-letter, .j-toast { width: auto; }
-  .j-letter { padding: 20px; }
-  .j-letter h3 { font-size: 24px; margin: 8px 0; }
-  .j-letter p { margin-bottom: 14px; }
+  .j-letter { padding: 16px 16px 14px; }
+  .j-letter h3 { font-size: 21px; margin: 6px 0; }
+  .j-letter p { font-size: 13.5px; line-height: 1.55; margin-bottom: 10px; }
+  .j-letter em { min-width: 110px; font-size: 12px; }
+  .j-seal { width: 40px; height: 40px; }
   .j-toast { top: auto; }
   .j-rail { display: none; }
 }

@@ -5,6 +5,7 @@ import { buildJourney, filmTime, T } from './journeyTimeline'
 import './StudentJourney.css'
 
 gsap.registerPlugin(ScrollTrigger)
+ScrollTrigger.config({ ignoreMobileResize: true }) // the phone address bar showing/hiding must not re-measure the pin
 
 const STEPS = ['Arrival', 'Counselling', 'Documents', 'Registration', 'Admission', 'Campus']
 const CAPTIONS = [
@@ -66,10 +67,12 @@ export default function StudentJourney({ ctaHref = '#contact' }) {
       end: () => '+=' + innerHeight * (innerWidth < 768 ? 6 : 8),
       pin: true,
       scrub: 1.2,
+      anticipatePin: 1,
       invalidateOnRefresh: true,
+      onToggle: (self) => document.body.classList.toggle('in-journey', self.isActive), // hides the WhatsApp button over the film
     })
     if (import.meta.env.DEV) window.__journeyST = st // lets screenshot scripts skip the scrub easing
-    return () => { st.kill(); warm.kill(); tl.kill() }
+    return () => { st.kill(); warm.kill(); tl.kill(); document.body.classList.remove('in-journey') }
   }, [])
 
   return (
