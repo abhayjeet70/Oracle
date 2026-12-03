@@ -1,31 +1,17 @@
 import gsap from 'gsap'
 
-// Scroll-scrubbed master timeline for the overlays. The film frame is picked from tl.time() by
-// frameAt(): clip N plays from step N until the next clip's step. Around each boundary the two
-// clips overlap, both still moving: the outgoing one pushes in as the incoming one settles from a zoom.
+import FILM from './film.json' // film time at which each step begins, written by `npm run film`
+
+// Scroll-scrubbed master timeline for the overlays; filmTime() maps it onto the journey film,
+// step by step, so each rendered cross-fade lands on a step change.
 export const T = [0, 6, 13.5, 22, 31, 40] // start of each step (timeline seconds)
 export const END = 47
-const HALF = 0.9 // half the cross-fade, timeline seconds
-const PUSH = 0.07 // zoom travelled during a cross-fade
-const DRIFT = 0.035 // slow push-in across each clip
-const smooth = (x) => x * x * (3 - 2 * x)
+const PTS = [...Object.entries(FILM.marks).map(([step, at]) => [T[step - 1], at]), [END, FILM.end - 0.05]]
 
-// ids: step numbers that have a clip, ascending -> [{ id, p, a, z }]: clip, playhead 0..1, opacity, zoom
-export function frameAt(t, ids) {
-  const out = []
-  ids.forEach((id, j) => {
-    const next = ids[j + 1]
-    const s = j ? T[id - 1] - HALF : 0, e = next ? T[next - 1] + HALF : END
-    if (t >= s && t <= e) out.push({ id, s, p: (t - s) / (e - s), a: 1, z: 1 })
-  })
-  if (!out.length) out.push({ id: ids.at(-1), p: 1, a: 1, z: 1 })
-  if (out.length > 1) {
-    const x = smooth(gsap.utils.clamp(0, 1, (t - out[1].s) / (2 * HALF)))
-    out[0].z = 1 + PUSH * x
-    Object.assign(out[1], { a: x, z: 1 + PUSH * (1 - x) })
-  }
-  for (const l of out) l.z *= 1 + DRIFT * l.p
-  return out
+export function filmTime(t) {
+  const i = Math.max(0, PTS.findLastIndex(([x]) => t >= x))
+  const [x0, y0] = PTS[i], [x1, y1] = PTS[Math.min(i + 1, PTS.length - 1)]
+  return x1 > x0 ? y0 + ((Math.min(t, x1) - x0) / (x1 - x0)) * (y1 - y0) : y0
 }
 
 export function buildJourney({ q }) {

@@ -1,8 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { buildJourney, frameAt, T } from './journeyTimeline'
-import FRAMES from './frames.json' // clip id -> frame count, written by `npm run frames`
+import { buildJourney, filmTime, T } from './journeyTimeline'
 import './StudentJourney.css'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -25,77 +24,41 @@ export default function StudentJourney({ ctaHref = '#contact' }) {
   useLayoutEffect(() => {
     const el = section.current
     const q = gsap.utils.selector(el)
-    const canvas = q('.j-film')[0]
-    const ctx = canvas.getContext('2d')
-    const set = innerWidth < 768 ? 'm' : 'd'
+    const video = q('.j-film')[0]
+    const size = innerWidth < 768 ? 'm' : 'd'
     const tl = buildJourney({ q })
+    video.muted = video.defaultMuted = true // iOS only lets muted video be driven from script
+    video.poster = `/journey/poster-${size}.jpg`
+    const load = () => {
+      if (video.src) return
+      video.src = `/journey/film-${size}.mp4`
+      video.addEventListener('loadeddata', () => video.play().then(() => video.pause(), () => {}), { once: true }) // wakes iOS rendering
+    }
 
-    // frames load coarse-to-fine; a frame not loaded yet is stood in for by the nearest one that is
-    const ids = Object.keys(FRAMES).map(Number).sort((a, b) => a - b)
-    const cache = {}
-    let raf = 0
-    const queue = () => { raf ||= requestAnimationFrame(() => { raf = 0; draw() }) }
-    const img = (id, k) => {
-      const key = `${id}/${k}`
-      if (!cache[key]) {
-        const im = (cache[key] = new Image())
-        im.onload = queue
-        im.src = `/journey/${set}/${id}/${String(k + 1).padStart(3, '0')}.webp`
-      }
-      return cache[key]
+    // the film is scrubbed, never played: one seek in flight at a time, always heading for the latest target
+    let target = 0
+    const seek = () => {
+      if (video.readyState >= 1 && !video.seeking && Math.abs(video.currentTime - target) > 0.01) video.currentTime = target
     }
-    const ready = (im) => im && im.complete && im.naturalWidth > 0
-    const nearest = (id, k) => {
-      for (let d = 0; d < FRAMES[id]; d++) {
-        if (ready(cache[`${id}/${k - d}`])) return cache[`${id}/${k - d}`]
-        if (ready(cache[`${id}/${k + d}`])) return cache[`${id}/${k + d}`]
-      }
-      img(id, k)
-    }
-    const paint = (im, a, z) => {
-      const { width: W, height: H } = canvas
-      const s = Math.max(W / im.naturalWidth, H / im.naturalHeight) * z
-      const w = im.naturalWidth * s, h = im.naturalHeight * s
-      ctx.globalAlpha = a
-      ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h)
-    }
-    // between two frames, blend them by the fraction, so slow scrolling glides instead of stepping
-    function draw() {
-      const layers = frameAt(tl.time(), ids).map((l) => {
-        const f = l.p * (FRAMES[l.id] - 1), k = Math.floor(f)
-        return { ...l, im: nearest(l.id, k), im2: cache[`${l.id}/${k + 1}`], fr: f - k }
-      })
-      if (!ready(layers[0].im)) return
-      for (const { im, im2, fr, a, z } of layers) {
-        if (!ready(im)) continue
-        paint(im, a, z)
-        if (fr > 0.02 && ready(im2)) paint(im2, a * fr, z)
-      }
-      ctx.globalAlpha = 1
-    }
-    const size = () => {
-      const d = Math.min(devicePixelRatio || 1, 1.5)
-      canvas.width = Math.round(canvas.clientWidth * d)
-      canvas.height = Math.round(canvas.clientHeight * d)
-      ctx.imageSmoothingQuality = 'high'
-      draw()
-    }
-    const preload = () => { for (const step of [8, 4, 2, 1]) for (const id of ids) for (let k = 0; k < FRAMES[id]; k += step) img(id, k) }
+    video.addEventListener('seeked', seek)
+    video.addEventListener('loadedmetadata', seek)
+    const render = () => { target = filmTime(tl.time()); seek() }
 
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       tl.progress(1).pause()
       el.classList.add('j--static')
-      size()
+      load()
+      render()
       return () => tl.kill()
     }
 
     const rail = q('.j-rail li')
     tl.eventCallback('onUpdate', () => {
-      draw()
+      render()
       const t = tl.time()
       rail.forEach((li, i) => li.classList.toggle('on', t >= T[i] && (i === 5 || t < T[i + 1])))
     })
-    const warm = ScrollTrigger.create({ trigger: el, start: 'top bottom+=150%', once: true, onEnter: preload })
+    const warm = ScrollTrigger.create({ trigger: el, start: 'top bottom+=150%', once: true, onEnter: load })
     const st = ScrollTrigger.create({
       animation: tl,
       trigger: el,
@@ -104,16 +67,15 @@ export default function StudentJourney({ ctaHref = '#contact' }) {
       pin: true,
       scrub: 1.2,
       invalidateOnRefresh: true,
-      onRefresh: size,
     })
     if (import.meta.env.DEV) window.__journeyST = st // lets screenshot scripts skip the scrub easing
-    return () => { st.kill(); warm.kill(); tl.kill(); cancelAnimationFrame(raf) }
+    return () => { st.kill(); warm.kill(); tl.kill() }
   }, [])
 
   return (
     <section className="j" ref={section} id="journey" aria-label="The journey to your future: a student's walk through admission">
       <div className="j-stage">
-        <canvas className="j-film" aria-hidden="true" />
+        <video className="j-film" playsInline preload="auto" disablePictureInPicture aria-hidden="true" />
 
         <div className="j-caps">
           {CAPTIONS.map(([h, s], i) => (
