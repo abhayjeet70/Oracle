@@ -19,10 +19,10 @@ export function buildJourney({ q }) {
 
   const cap = (i, outAt) => {
     if (i > 1) tl.fromTo(q(`.j-cap-${i}`), { autoAlpha: 0, y: 34, scale: 0.97 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1.2, ease: 'expo.out', immediateRender: false }, T[i - 1] + 0.4)
-    if (outAt != null) tl.to(q(`.j-cap-${i}`), { autoAlpha: 0, y: -14, scale: 0.985, duration: 0.7, ease: 'power2.in' }, outAt)
+    if (outAt != null) tl.fromTo(q(`.j-cap-${i}`), { autoAlpha: 1, y: 0, scale: 1 }, { autoAlpha: 0, y: -14, scale: 0.985, duration: 0.7, ease: 'power2.in', immediateRender: false }, outAt)
   }
   const show = (sel, at, d = 1.1) => tl.fromTo(q(sel), { autoAlpha: 0, y: 40, scale: 0.96 }, { autoAlpha: 1, y: 0, scale: 1, duration: d, ease: 'expo.out', immediateRender: false }, at)
-  const hide = (sel, at, d = 0.7) => tl.to(q(sel), { autoAlpha: 0, y: -18, scale: 0.98, duration: d, ease: 'power2.in' }, at)
+  const hide = (sel, at, d = 0.7) => tl.fromTo(q(sel), { autoAlpha: 1, y: 0, scale: 1 }, { autoAlpha: 0, y: -18, scale: 0.98, duration: d, ease: 'power2.in', immediateRender: false }, at)
 
   /* 1 · Arrival */
   cap(1, T[1] - 0.6)

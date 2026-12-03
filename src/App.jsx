@@ -259,15 +259,16 @@ export default function App() {
     // story photos open from the centre in turn, and the photo strip slides across
     gsap.registerPlugin(ScrollTrigger)
     const ctx = gsap.context(() => {
-      const scrub = (trigger, start = 'top 92%', end = 'top 45%') => ({ trigger, start, end, scrub: 1 })
+      const phone = innerWidth < 768, k = phone ? 0.35 : 1 // phones: less sideways travel, finished sooner
+      const scrub = (trigger, start = 'top 92%', end = phone ? 'top 70%' : 'top 45%') => ({ trigger, start, end, scrub: 1 })
       const [first, second] = gsap.utils.toArray('.founder')
       if (first) gsap.fromTo(first.querySelector('.photo'), { scale: 0.35, clipPath: 'inset(50% 50% 50% 50%)', filter: 'blur(14px)' },
         { scale: 1, clipPath: 'inset(0% 0% 0% 0%)', filter: 'blur(0px)', ease: 'none', scrollTrigger: scrub(first) })
-      if (second) gsap.fromTo(second.querySelector('.photo'), { xPercent: 140, rotate: 8, opacity: 0 },
+      if (second) gsap.fromTo(second.querySelector('.photo'), { xPercent: 140 * k, rotate: 8 * k, opacity: 0 },
         { xPercent: 0, rotate: 0, opacity: 1, ease: 'none', scrollTrigger: scrub(second) })
-      gsap.utils.toArray('.founder > div').forEach((d, i) => gsap.fromTo(d, { x: i ? -80 : 80, opacity: 0 }, { x: 0, opacity: 1, ease: 'none', scrollTrigger: scrub(d, 'top 90%', 'top 60%') }))
+      gsap.utils.toArray('.founder > div').forEach((d, i) => gsap.fromTo(d, { x: (i ? -80 : 80) * k, opacity: 0 }, { x: 0, opacity: 1, ease: 'none', scrollTrigger: scrub(d, 'top 92%', phone ? 'top 75%' : 'top 60%') }))
       gsap.utils.toArray('.story').forEach((st, i) => gsap.fromTo(st.querySelector('.photo'),
-        { clipPath: 'inset(50% 50% 50% 50%)', scale: 0.6, x: (i % 2 ? 1 : -1) * 120 },
+        { clipPath: 'inset(50% 50% 50% 50%)', scale: 0.6, x: (i % 2 ? 1 : -1) * 120 * k },
         { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, x: 0, ease: 'none', scrollTrigger: scrub(st) }))
       gsap.fromTo('.gallery-track', { xPercent: 0 }, { xPercent: -45, ease: 'none', scrollTrigger: { trigger: '.gallery', start: 'top bottom', end: 'bottom top', scrub: 1 } })
     })

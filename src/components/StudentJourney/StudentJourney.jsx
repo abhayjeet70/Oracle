@@ -72,6 +72,7 @@ export default function StudentJourney({ ctaHref = '#contact' }) {
       const t = tl.time()
       rail.forEach((li, i) => li.classList.toggle('on', t >= T[i] && (i === 5 || t < T[i + 1])))
     })
+    gsap.ticker.add(seek)
     const warm = ScrollTrigger.create({ trigger: el, start: 'top bottom+=150%', once: true, onEnter: load })
     const st = ScrollTrigger.create({
       animation: tl,
@@ -81,11 +82,10 @@ export default function StudentJourney({ ctaHref = '#contact' }) {
       pin: true,
       scrub: 1.2,
       anticipatePin: 1,
-      invalidateOnRefresh: true,
       onToggle: (self) => document.body.classList.toggle('in-journey', self.isActive), // hides the WhatsApp button over the film
     })
     if (import.meta.env.DEV) window.__journeyST = st // lets screenshot scripts skip the scrub easing
-    return () => { st.kill(); warm.kill(); tl.kill(); document.body.classList.remove('in-journey') }
+    return () => { st.kill(); warm.kill(); tl.kill(); gsap.ticker.remove(seek); document.body.classList.remove('in-journey') }
   }, [])
 
   return (
